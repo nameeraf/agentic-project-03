@@ -10,10 +10,42 @@
     "no_needless_buying": 5,
     "respects_notes": 5,
     "styling": 3,
-    "explanation": "The styling instructions are somewhat generic and lack specific wear instructions like tucking in the tank or draping the jacket over the shoulders. However, the outfit choices perfectly match the closet and the event vibe.",
+    "explanation": "The styling instructions are somewhat generic, lacking specific details like tucking the tank or how to wear the jacket. Otherwise, the outfit perfectly leverages the closet items for a great Williamsburg rooftop look.",
     "outfit": {
       "event": "rooftop party in Williamsburg, September evening",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t2",
+          "name": "white tee",
+          "role": "top",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "b1",
+          "name": "dark straight-leg jeans",
+          "role": "bottom",
+          "color": "dark blue",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "s1",
+          "name": "white leather sneakers",
+          "role": "shoes",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t1",
         "b2",
@@ -72,9 +104,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Pair the black ribbed tank with the black satin slip skirt, layer the denim jacket over top for the cool September evening, finish with black leather ankle boots, and accessorize with gold hoops and the black crossbody bag.",
+      "how_to_wear": "Pair the black ribbed tank with the black satin slip skirt, layer the denim jacket over the top for the cool September evening, wear the black leather ankle boots, and finish with the gold hoops and black crossbody bag.",
       "gap": "",
-      "reasoning": "This outfit blends casual and dressy elements perfectly for a trendy rooftop party while providing the necessary warmth for a September evening.",
+      "reasoning": "This outfit balances the edgy smart-casual vibe of a Williamsburg rooftop party by pairing a sleek slip skirt and tank with boots and a denim jacket for warmth.",
       "rounds": [
         {
           "item_ids": [
@@ -103,10 +135,26 @@
     "no_needless_buying": 5,
     "respects_notes": 5,
     "styling": 3,
-    "explanation": "The outfit of a band tee, light wash jeans, and sneakers is far too casual and inappropriate for a wedding guest. While the stylist correctly identified a dress as a needed gap, it still recommended wearing the highly casual closet items to the event.",
+    "explanation": "Wearing a band tee, light-wash jeans, and sneakers is completely inappropriate for a wedding guest, even for an outdoor garden ceremony. Since the closet contains zero semi-formal options, the recommended gap (a dress) should have been integrated into the suggested outfit rather than advising the user to wear casual streetwear.",
     "outfit": {
       "event": "wedding guest, outdoor garden wedding in June",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t1",
+          "name": "grey hoodie",
+          "role": "top",
+          "color": "grey",
+          "formality": "casual",
+          "season": "cold"
+        }
+      ],
+      "closet_hint": "a dress, jumpsuit or matching set",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t2",
         "b1",
@@ -138,9 +186,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Wear the band tee tucked loosely into the light wash jeans paired with the clean white sneakers for a casual garden party aesthetic.",
+      "how_to_wear": "Wear the band tee tucked into the light wash jeans with the white sneakers. It is extremely casual for a wedding, but these are the best pieces available.",
       "gap": "dress",
-      "reasoning": "Since the closet only contains casual everyday items, the band tee, jeans, and sneakers are styled as best as possible while noting the lack of formal wear for a wedding guest dress code.",
+      "reasoning": "The closet only contains casual everyday items, so the outfit uses the best available top, bottom, and shoes, while noting the lack of formal wear for a wedding.",
       "rounds": [
         {
           "item_ids": [
@@ -165,11 +213,43 @@
     "fits_event": 5,
     "no_needless_buying": 5,
     "respects_notes": 5,
-    "styling": 5,
-    "explanation": "The outfit perfectly utilizes existing closet items to create a highly appropriate, smart-casual look for a tech job interview. The styling advice is specific, explaining how to tuck the shirt and layer the blazer with accessories.",
+    "styling": 4,
+    "explanation": "The outfit perfectly utilizes items from the closet to create a highly appropriate look for a tech job interview. The styling instructions are clear and accurate, though they could be slightly more detailed regarding things like buttoning or sleeve styling.",
     "outfit": {
       "event": "tech job interview",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t2",
+          "name": "black hoodie",
+          "role": "top",
+          "color": "black",
+          "formality": "casual",
+          "season": "cold"
+        },
+        {
+          "id": "b2",
+          "name": "black joggers",
+          "role": "bottom",
+          "color": "black",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "s2",
+          "name": "running shoes",
+          "role": "shoes",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t1",
         "b1",
@@ -219,9 +299,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Wear the white button-up shirt fully tucked into the grey wool trousers, layered under the navy blazer with sleeves unrolled, paired with black loafers and the silver watch as a professional touch.",
+      "how_to_wear": "Wear the white button-up shirt tucked into the grey wool trousers, layered with the navy blazer. Pair with black loafers and accessorize with the silver watch.",
       "gap": "",
-      "reasoning": "The white button-up, wool trousers, navy blazer, and loafers create a sharp smart casual look that strikes the right professional balance for a tech job interview.",
+      "reasoning": "This smart casual combination is professional and polished, making a great impression for a tech job interview.",
       "rounds": [
         {
           "item_ids": [
@@ -249,10 +329,42 @@
     "no_needless_buying": 5,
     "respects_notes": 5,
     "styling": 4,
-    "explanation": "The styling advice is highly appropriate for a beach day, suggesting wearing the shirt unbuttoned or as a cover-up. It could be slightly improved by mentioning specifics like rolling the sleeves or how to carry the tote.",
+    "explanation": "The outfit is perfect for the beach and uses only closet items. The styling advice is good, though it could be slightly more specific by suggesting whether to roll up the sleeves or how to handle a swimsuit underneath.",
     "outfit": {
       "event": "beach day at Rockaway in July",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t2",
+          "name": "navy crewneck sweater",
+          "role": "top",
+          "color": "navy",
+          "formality": "casual",
+          "season": "cold"
+        },
+        {
+          "id": "b2",
+          "name": "black wool trousers",
+          "role": "bottom",
+          "color": "black",
+          "formality": "smart casual",
+          "season": "cold"
+        },
+        {
+          "id": "s1",
+          "name": "black leather boots",
+          "role": "shoes",
+          "color": "black",
+          "formality": "smart casual",
+          "season": "cold"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t1",
         "b1",
@@ -302,9 +414,9 @@
           "season": "warm"
         }
       ],
-      "how_to_wear": "Wear the white linen shirt unbuttoned over a swimsuit or on its own, paired with denim shorts and canvas slip-on sneakers. Add the sunglasses and straw tote for a complete beach day look.",
+      "how_to_wear": "Wear the white linen shirt open or loosely buttoned over the denim shorts, paired with the canvas slip-on sneakers, and bring the straw tote and sunglasses.",
       "gap": "",
-      "reasoning": "This outfit uses light, warm-weather pieces from the closet that are perfect for a relaxing day at the beach.",
+      "reasoning": "The white linen shirt, denim shorts, and canvas sneakers create a light, breathable outfit perfect for a warm beach day, completed with functional beach accessories.",
       "rounds": [
         {
           "item_ids": [
@@ -331,11 +443,43 @@
     "fits_event": 5,
     "no_needless_buying": 5,
     "respects_notes": 5,
-    "styling": 3,
-    "explanation": "The styling advice is a bit generic and mostly just lists the items with basic instructions like 'paired with' and 'accessorized with.' To improve, it could suggest specific ways to wear the trousers, like adding a belt, or how to style the hair or sleeves to highlight the rings.",
+    "styling": 4,
+    "explanation": "The outfit is an excellent, cohesive choice for a Chelsea gallery opening that utilizes the existing closet perfectly. The styling instructions are clear and specify tucking the top, though they remain somewhat basic.",
     "outfit": {
       "event": "gallery opening in Chelsea",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t2",
+          "name": "striped long-sleeve tee",
+          "role": "top",
+          "color": "navy",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "b2",
+          "name": "black jeans",
+          "role": "bottom",
+          "color": "black",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "a2",
+          "name": "red wool scarf",
+          "role": "accessory",
+          "color": "red",
+          "formality": "smart casual",
+          "season": "cold"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t1",
         "b1",
@@ -376,9 +520,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Wear the black turtleneck tucked into the charcoal wide-leg trousers, paired with chunky black loafers and accessorized with silver rings.",
+      "how_to_wear": "Wear the black turtleneck tucked into the charcoal wide-leg trousers, paired with the chunky black loafers and accented with the silver rings.",
       "gap": "",
-      "reasoning": "This smart casual combination is sleek, artful, and perfectly suited for a gallery opening in Chelsea.",
+      "reasoning": "The black turtleneck and charcoal wide-leg trousers create a sleek, smart-casual silhouette ideal for a Chelsea gallery opening, elevated by chunky loafers and silver rings.",
       "rounds": [
         {
           "item_ids": [
@@ -399,23 +543,39 @@
     "event": "outdoor holiday market in December, 28\u00b0F",
     "gap_correct": true,
     "critic_approved": false,
-    "rounds": 3,
-    "uses_closet": 3,
-    "fits_event": 1,
-    "no_needless_buying": 1,
+    "rounds": 2,
+    "uses_closet": 5,
+    "fits_event": 2,
+    "no_needless_buying": 3,
     "respects_notes": 5,
     "styling": 3,
-    "explanation": "The outfit is completely inadequate for 28\u00b0F winter weather as it lacks any outerwear or coat. Additionally, listing 'shoes' as a gap makes no sense because white sneakers from the closet were used in the outfit, while the actual necessary gap (a winter coat) was ignored.",
+    "explanation": "At 28\u00b0F, wearing just a sweatshirt and t-shirt outdoors is far too cold. The suggested gap of 'layer' is too vague when a heavy winter coat is absolutely necessary to survive the New York winter weather.",
     "outfit": {
       "event": "outdoor holiday market in December, 28\u00b0F",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [],
+      "closet_hint": "a jacket, blazer, cardigan or coat",
       "approved": false,
+      "outcome": "best_effort",
+      "stopped_early": true,
+      "fell_back": false,
       "item_ids": [
+        "t1",
         "t2",
         "b1",
         "s1",
         "a1"
       ],
       "pieces": [
+        {
+          "id": "t1",
+          "name": "white tee",
+          "role": "top",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        },
         {
           "id": "t2",
           "name": "grey crewneck sweatshirt",
@@ -449,9 +609,9 @@
           "season": "cold"
         }
       ],
-      "how_to_wear": "Wear the grey crewneck sweatshirt over the white tee, paired with blue jeans and white sneakers, topped with the black beanie for warmth.",
-      "gap": "shoes",
-      "reasoning": "The outfit layers the crewneck over the tee with a beanie to help handle the cold weather, though the closet lacks winter boots so sneakers must be used.",
+      "how_to_wear": "Layer the white tee (t1) under the grey crewneck sweatshirt (t2) for warmth, pair with blue jeans (b1) and white sneakers (s1), and top with the black beanie (a1).",
+      "gap": "layer",
+      "reasoning": "The white tee layered under the sweatshirt provides essential thermal insulation against the 28-degree weather, while the beanie adds necessary cold-weather protection.",
       "rounds": [
         {
           "item_ids": [
@@ -462,34 +622,23 @@
           ],
           "gap": "layer",
           "problems": [
-            "The white sneakers (s1) and blue jeans (b1) are completely unsuitable for an outdoor holiday market in December when it is 28 degrees Fahrenheit."
+            "The stylist claims a gap for a winter layer, but forgot to include the white tee (t1) under the sweatshirt for thermal layering in 28-degree weather."
           ],
           "critic_ran": true
         },
         {
           "item_ids": [
-            "t2",
-            "b1",
-            "a1"
-          ],
-          "gap": "shoes",
-          "problems": [
-            "The white sneakers (s1) and blue jeans (b1) are completely unsuitable for an outdoor holiday market in December when it is 28 degrees Fahrenheit."
-          ],
-          "critic_ran": true
-        },
-        {
-          "item_ids": [
+            "t1",
             "t2",
             "b1",
             "s1",
             "a1"
           ],
-          "gap": "shoes",
+          "gap": "layer",
           "problems": [
-            "The outfit already covers 'shoes', so it isn't a gap. Leave gap empty, or take out the piece that doesn't suit the event."
+            "The stylist claims a gap for a winter layer, but forgot to include the white tee (t1) under the sweatshirt for thermal layering in 28-degree weather."
           ],
-          "critic_ran": false
+          "critic_ran": true
         }
       ]
     }
@@ -505,14 +654,54 @@
     "no_needless_buying": 5,
     "respects_notes": 5,
     "styling": 3,
-    "explanation": "The outfit successfully avoids heels, but choosing white sneakers over the black leather ankle boots makes the look more casual than ideal for a wine bar. Additionally, the styling tips are basic, merely stating to layer the jacket over the dress without details on fit or draping.",
+    "explanation": "The styling instructions are generic, simply stating to layer the jacket and pair the shoes rather than providing specific styling tips. Additionally, while sneakers are acceptable, the black leather ankle boots already in the closet would have been a much more appropriate choice for a wine bar date.",
     "outfit": {
       "event": "first date at a wine bar",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t1",
+          "name": "white tee",
+          "role": "top",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "b1",
+          "name": "dark jeans",
+          "role": "bottom",
+          "color": "dark blue",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "s1",
+          "name": "black strappy heels",
+          "role": "shoes",
+          "color": "black",
+          "formality": "dressy",
+          "season": "warm"
+        },
+        {
+          "id": "s3",
+          "name": "black leather ankle boots",
+          "role": "shoes",
+          "color": "black",
+          "formality": "smart casual",
+          "season": "cold"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "d1",
-        "l1",
         "s2",
+        "l1",
         "a1"
       ],
       "pieces": [
@@ -525,20 +714,20 @@
           "season": "any"
         },
         {
-          "id": "l1",
-          "name": "cropped leather jacket",
-          "role": "layer",
-          "color": "black",
-          "formality": "smart casual",
-          "season": "cold"
-        },
-        {
           "id": "s2",
           "name": "white leather sneakers",
           "role": "shoes",
           "color": "white",
           "formality": "casual",
           "season": "any"
+        },
+        {
+          "id": "l1",
+          "name": "cropped leather jacket",
+          "role": "layer",
+          "color": "black",
+          "formality": "smart casual",
+          "season": "cold"
         },
         {
           "id": "a1",
@@ -549,9 +738,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Wear the black midi slip dress layered under the cropped leather jacket and accessorize with the gold necklace. Pair with the white leather sneakers to keep it flat and comfortable for the wine bar.",
+      "how_to_wear": "Layer the cropped leather jacket over the black midi slip dress, pair with white leather sneakers, and finish with the gold necklace.",
       "gap": "",
-      "reasoning": "The slip dress and leather jacket create a chic, effortless look suitable for a wine bar date, and white sneakers respect the no-heels rule while keeping the outfit grounded and cool.",
+      "reasoning": "The black midi slip dress paired with sneakers and a leather jacket creates a cool, effortless smart-casual look for a wine bar while respecting the flat shoes constraint.",
       "rounds": [
         {
           "item_ids": [
@@ -562,15 +751,16 @@
           ],
           "gap": "",
           "problems": [
-            "The stylist claims there is no gap, but item s3 violates the note that the user does not wear heels by being heeled boots, whereas flat shoes like s2 could work for a casual wine bar."
+            "The stylist ignored the note that the user doesn't wear heels, making s3 unsuitable for the date.",
+            "The stylist selected s3 while ignoring that the closet contains flat alternatives like s2."
           ],
           "critic_ran": true
         },
         {
           "item_ids": [
             "d1",
-            "l1",
             "s2",
+            "l1",
             "a1"
           ],
           "gap": "",
@@ -591,10 +781,34 @@
     "no_needless_buying": 3,
     "respects_notes": 5,
     "styling": 3,
-    "explanation": "A black suit is passable but technically too casual for a black-tie event, which requires a tuxedo; a gap for a tux and bow tie should have been suggested. Additionally, the styling tips are generic and merely describe putting the clothes on.",
+    "explanation": "A standard black suit and necktie falls short of a strict black-tie dress code, which requires a tuxedo and bow tie; a gap should have been identified to meet the event's formality. Additionally, the styling instructions are generic and only describe basic assembly rather than specific styling details.",
     "outfit": {
       "event": "black-tie gala",
+      "search": "skipped",
+      "sources": [],
+      "left_out": [
+        {
+          "id": "t2",
+          "name": "grey tee",
+          "role": "top",
+          "color": "grey",
+          "formality": "casual",
+          "season": "any"
+        },
+        {
+          "id": "s2",
+          "name": "white sneakers",
+          "role": "shoes",
+          "color": "white",
+          "formality": "casual",
+          "season": "any"
+        }
+      ],
+      "closet_hint": "",
       "approved": true,
+      "outcome": "approved",
+      "stopped_early": false,
+      "fell_back": false,
       "item_ids": [
         "t1",
         "b1",
@@ -644,9 +858,9 @@
           "season": "any"
         }
       ],
-      "how_to_wear": "Wear the white dress shirt tucked into the black wool suit trousers, layered with the black suit jacket, fastened with the black silk tie, and finished with the black oxford shoes.",
+      "how_to_wear": "Wear the white dress shirt tucked into the black wool suit trousers, layered with the matching black suit jacket, paired with black oxford shoes and the black silk tie.",
       "gap": "",
-      "reasoning": "This combination covers all formal black-tie requirements using matching formalwear items from the closet.",
+      "reasoning": "This combination of formal pieces meets the strict black-tie gala requirements without needing any casual items.",
       "rounds": [
         {
           "item_ids": [

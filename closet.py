@@ -5,9 +5,11 @@ Cloud Run's disk is wiped whenever an instance restarts, so in production the do
 Cloud Storage bucket (CLOSET_BUCKET). Locally they're files in closets/.
 """
 
+import asyncio
 import json
 import os
 import threading
+import time
 import uuid
 from datetime import date
 from pathlib import Path
@@ -23,6 +25,9 @@ Role = Literal["top", "bottom", "dress", "layer", "shoes", "accessory"]
 BUCKET = os.getenv("CLOSET_BUCKET")
 LOCAL_DIR = Path(__file__).parent / "closets"
 SAMPLE = Path(__file__).parent / "data" / "sample_closet.json"
+
+# When each closet was last saved, so style_outfit can wait for saves still in flight (see settled).
+_last_write: dict[str, float] = {}
 
 # The model often calls two memory tools at once. Each one is load, change, save, so without a lock the
 # second save overwrites the first. One lock is enough with a single instance (see README: max instances 1).
@@ -51,12 +56,21 @@ def load(closet_id: str) -> dict:
 
 def save(closet_id: str, closet: dict) -> None:
     closet_id = _check_id(closet_id)
+    _last_write[closet_id] = time.monotonic()
     text = json.dumps(closet)
     if BUCKET:
         _blob(closet_id).upload_from_string(text, content_type="application/json")
     else:
         LOCAL_DIR.mkdir(exist_ok=True)
         (LOCAL_DIR / f"{closet_id}.json").write_text(text)
+
+
+async def settled(closet_id: str, quiet: float = 0.4, limit: float = 3.0) -> None:
+    """Wait until nothing has been saved to this closet for `quiet` seconds, for at most `limit`."""
+    closet_id = _check_id(closet_id)
+    start = time.monotonic()
+    while time.monotonic() - _last_write.get(closet_id, 0) < quiet and time.monotonic() - start < limit:
+        await asyncio.sleep(0.1)
 
 
 def forget(closet_id: str) -> None:
@@ -71,6 +85,10 @@ def add_item(closet_id: str, name: str, role: str, color: str = "", formality: s
 
 def _add_item(closet_id, name, role, color, formality, season, photo) -> dict:
     closet = load(closet_id)
+    # The model sometimes saves the same piece twice. The same name and role is the same piece.
+    for item in closet["items"]:
+        if item["role"] == role and item["name"].strip().lower() == name.strip().lower():
+            return item
     item = {
         "id": uuid.uuid4().hex[:6],
         "name": name,
@@ -100,6 +118,21 @@ def add_note(closet_id: str, note: str) -> None:
         if note not in closet["notes"]:
             closet["notes"].append(note)
             save(closet_id, closet)
+
+
+def remove_note(closet_id: str, text: str) -> str | None:
+    """Remove one note, under the same lock as every other write. Returns the note removed, or None.
+    Matches the exact text (ignoring case), or else a single note that contains it."""
+    wanted = text.strip().lower()
+    with _write:
+        closet = load(closet_id)
+        notes = closet["notes"]
+        hits = [n for n in notes if n.strip().lower() == wanted] or [n for n in notes if wanted and wanted in n.lower()]
+        if len(hits) != 1:
+            return None
+        notes.remove(hits[0])
+        save(closet_id, closet)
+        return hits[0]
 
 
 def load_sample(closet_id: str) -> dict:

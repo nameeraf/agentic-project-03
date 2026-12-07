@@ -1,5 +1,6 @@
 import json
 import os
+import traceback
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -67,6 +68,18 @@ def remember(ctx: RunContextWrapper[Visit], note: str) -> str:
 
 
 @function_tool
+def forget_note(ctx: RunContextWrapper[Visit], note: str) -> str:
+    """Remove a note that is no longer true, e.g. 'Doesn't wear heels.' after they say they wear heels now.
+    Then remember the new fact if there is one.
+
+    Args:
+        note: The note to remove, as listed by look_in_closet.
+    """
+    removed = closet.remove_note(ctx.context.closet_id, note)
+    return json.dumps({"removed": removed} if removed else {"error": "No single note matches that. Call look_in_closet to see them."})
+
+
+@function_tool
 async def style_outfit(ctx: RunContextWrapper[Visit], event: str, venue: str | None = None) -> str:
     """Build an outfit for an event from the user's closet. A stylist drafts it and a critic sends it
     back until it holds up. Returns the pieces, how to wear them, and a gap if something is truly missing.
@@ -75,8 +88,20 @@ async def style_outfit(ctx: RunContextWrapper[Visit], event: str, venue: str | N
         event: The kind of event in plain words, e.g. 'wedding guest', 'rooftop party', 'tech interview'.
         venue: A venue, neighborhood or city if they mentioned one, e.g. 'Williamsburg'.
     """
+    # The agent can save pieces and ask for an outfit in the same step. Wait for saves in flight, so the
+    # stylist sees every piece, and don't style an empty closet.
+    await closet.settled(ctx.context.closet_id)
+    current = closet.load(ctx.context.closet_id)
+    if not current["items"]:
+        return json.dumps({"error": "The closet is empty.",
+                           "next_step": "Save the pieces the user mentioned with add_to_closet first, or ask what they own."})
     research = get_event_outfit_map(event, venue or "")
-    result = await stylist.style(closet.load(ctx.context.closet_id), event, research)
+    try:
+        result = await stylist.style(current, event, research)
+    except Exception as e:
+        traceback.print_exc()  # the model only sees the short message below; the server log gets the detail
+        return json.dumps({"error": f"The stylist failed: {type(e).__name__}.",
+                           "next_step": "Say you couldn't build the outfit this time and offer to try again."})
     return json.dumps(result)
 
 
@@ -124,14 +149,18 @@ nothing to wear. You help them dress from what they already own. Today is {date.
 You remember their closet between conversations:
 - Start by calling look_in_closet. If it's empty, ask what they own (or tell them they can upload
   photos on the left) before building anything.
-- When they mention owning something new, add_to_closet. When they tell you something that should
-  matter next time (won't wear heels, lives in Chicago, size M, on a budget), remember it.
+- When they mention owning something new, add_to_closet. If you can't tell what role a piece plays (a
+  'jumper' could be a sweater or a dress, a jumpsuit, a romper), ask them before saving it. When they tell you something that should
+  matter next time (won't wear heels, lives in Chicago, size M, on a budget), remember it. If something
+  they say contradicts a saved note, forget_note the old one and remember the new one.
 
 Dressing them:
 - For any event, call style_outfit. Use plain event types ('wedding guest', not 'wedding').
-- If style_outfit comes back with approved false, still give them the outfit, but say what the
-  critic wasn't happy with.
-- If it names a gap, ask them to check their closet for that before anything else.
+- If style_outfit comes back with outcome "best_effort", give the outfit and say plainly it's the best
+  their closet allows for this event, then name the gap. If the outcome is "unresolved", give the outfit
+  and say what the critic wasn't happy with.
+- If it names a gap, tell them what to look for in their closet (the closet_hint) and ask them to check
+  before anything else. If it lists left_out pieces, mention briefly why they didn't make the cut.
 - Only if they confirm they have nothing for it, call suggest_secondhand. They have to approve it.
   If they say no, make the outfit work without it and don't bring it up again.
 - Before giving any opinion on whether something is trendy or worth buying, call check_trend.
@@ -142,7 +171,7 @@ How to answer:
 - Under 150 words. Warm, candid and a little funny, like a friend with good taste.""",
     model=gemini(),
     model_settings=SETTINGS,
-    tools=[look_in_closet, add_to_closet, remember, style_outfit, check_trend, suggest_secondhand],
+    tools=[look_in_closet, add_to_closet, remember, forget_note, style_outfit, check_trend, suggest_secondhand],
 )
 
 
@@ -316,6 +345,11 @@ def sample_closet(closet_id: str):
 @app.delete("/closet/{closet_id}/items/{item_id}")
 def delete_item(closet_id: str, item_id: str):
     return {"removed": closet.remove_item(_closet_id(closet_id), item_id)}
+
+
+@app.delete("/closet/{closet_id}/notes")
+def delete_note(closet_id: str, text: str):
+    return {"removed": closet.remove_note(_closet_id(closet_id), text) is not None}
 
 
 @app.delete("/closet/{closet_id}")

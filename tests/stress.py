@@ -114,7 +114,7 @@ check("8/8 built an outfit", outfits == 8, f"{outfits}/8")
 check("slowest request under the 300 s limit", max(lat) < 280, f"median {statistics.median(lat):.0f}s, max {max(lat):.0f}s")
 check("none showed 'Model call failed'", not any("Model call failed" in d["response"] for _, _, d in rs))
 used = call("GET", f"{PROXY}/stats")[1]["searches"] - before
-check("search was called through the stand-in", used >= 1, f"{used} searches")
+check("search went through the stand-in, at most one per request", used <= 8, f"{used} new searches (repeat runs are served from the cache)")
 
 print("F. Approval edge cases")
 cid = new_id()
@@ -135,9 +135,28 @@ if d["approvals"]:
 else:
     check("approval card appeared", False, "model didn't ask; rerun")
 
-print("G. Search failure handling (FAILTEST event, through the agent)")
-s, d = chat(new_id(), "I own a white tee, jeans and sneakers. What do I wear to a FAILTEST party?")
-check("agent still answers when search fails", s == 200 and bool(d["response"].strip()) and "Model call failed" not in d["response"], d["response"][:80].replace("\n", " "))
+print("G. Search failure handling (sample closet, every search returns a 500)")
+cid = new_id()
+call("POST", f"{APP}/closet/{cid}/sample")
+n0 = len(call("GET", f"{PROXY}/stats")[1]["queries"])
+call("GET", f"{PROXY}/mode?fail=1")
+s, d = chat(cid, "What do I wear to a dinner party?")
+call("GET", f"{PROXY}/mode?fail=0")
+tried = len(call("GET", f"{PROXY}/stats")[1]["queries"]) - n0
+check("search was attempted and failed", tried >= 1, f"{tried} failed searches")
+check("agent still builds an outfit when search fails", s == 200 and "style_outfit" in tools_of(d) and bool(d["response"].strip())
+      and "Model call failed" not in d["response"], d["response"][:80].replace("\n", " "))
+
+print("I. Search cache is shared between users")
+def searches():
+    return len(call("GET", f"{PROXY}/stats")[1]["queries"])
+a_, b_ = new_id(), new_id()
+call("POST", f"{APP}/closet/{a_}/sample"); call("POST", f"{APP}/closet/{b_}/sample")
+chat(a_, "What do I wear to a gallery opening in Chelsea? Search for it for Chelsea specifically.")
+n1 = searches()
+chat(b_, "What do I wear to a gallery opening in Chelsea? Search for it for Chelsea specifically.")
+n2 = searches()
+check("a second user asking the same event costs no new search", n2 == n1, f"{n2 - n1} new searches")
 
 print("H. Photo upload (tiny PNG through the real tagger)")
 png = base64.b64encode(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")).decode()

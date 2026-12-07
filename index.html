@@ -101,6 +101,8 @@
             .list li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); opacity: 0.85; align-self: center; }
             .list li span:first-of-type { flex: 1; }
             .list .tag { color: var(--pink); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+            .list li .x-note { flex: none; background: none; border: none; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 0 0.2rem; }
+            .list li .x-note:hover { color: var(--pink); }
             .forget { background: none; border: none; color: var(--muted); font-size: 0.82rem; text-decoration: underline; margin-top: 1rem; }
 
             .howto { list-style: none; counter-reset: s; }
@@ -160,6 +162,15 @@
             .outfit .row { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; }
             .outfit .piece { width: 6.5rem; flex: none; }
             .outfit .how { font-size: 0.95rem; margin-top: 0.7rem; color: #e9d7e1; }
+            .spark { width: 100%; height: 64px; display: block; }
+            .spark-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.74rem; color: var(--muted); margin-top: 0.2rem; }
+            .pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; }
+            .pill { border: 1px solid #301535; border-radius: 999px; padding: 0.18rem 0.8rem; font-size: 0.88rem; color: var(--muted); text-decoration: line-through; }
+            .pill b { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; display: inline-block; margin-right: 0.3rem; }
+            .hint { font-size: 0.9rem; color: var(--gold); margin-top: 0.6rem; }
+            .snip { border-top: 1px solid #301535; padding-top: 0.5rem; margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+            .snip b { color: var(--pink); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+            .card.quiet { color: var(--muted); font-size: 0.88rem; border-style: dashed; }
             .round { font-size: 0.86rem; color: var(--muted); margin-top: 0.3rem; }
             .ask { background: #1f1508; border-color: #5a4416; }
             .ask p { font-size: 1rem; }
@@ -257,7 +268,7 @@
                     <div class="group">
                         <div class="label">Under the hood</div>
                         <ul class="tools-list">
-                            <li><b>Closet memory</b><code>look_in_closet · add_to_closet · remember</code>Your pieces and notes are saved between visits, so you never retype your wardrobe.</li>
+                            <li><b>Closet memory</b><code>look_in_closet · add_to_closet · remember · forget_note</code>Your pieces and notes are saved between visits, so you never retype your wardrobe. Tell NOPE something changed and it updates the note.</li>
                             <li><b>Stylist and critic</b><code>style_outfit</code>Searches Google for what people wear to the event, then a stylist drafts an outfit from your closet and a critic sends it back, up to 3 rounds, if it doesn't suit the event or the "missing piece" is really an excuse to shop.</li>
                             <li><b>Microtrend checker</b><code>check_trend</code>Wikipedia pageviews since 2015: lasting interest or a passing spike.</li>
                             <li><b>Ask first</b><code>suggest_secondhand</code>Only if something is truly missing. It pauses for your OK, then points you secondhand: Poshmark, Depop and eBay.</li>
@@ -314,9 +325,9 @@
 
             const SAMPLES = [
                 { label: "Rooftop party outfit", text: "I have a rooftop party in Williamsburg on Friday. What do I wear?" },
+                { label: "I got a new jacket", text: "I just got a black leather jacket. Also I hate anything yellow." },
+                { label: "What do you know about me?", text: "What do you know about me?" },
                 { label: "Wedding guest in June", text: "I'm a wedding guest in June, outdoors. Help." },
-                { label: "Tech interview", text: "Tech job interview Monday. Also, I never wear anything yellow." },
-                { label: "Loafers: trend or staple?", text: "Everyone says I need loafers for my job interview. Are loafers a trend or a staple?" },
                 { label: "Should I buy jeggings?", text: "Should I buy jeggings?" },
             ];
             const LOADING_LINES = ["Checking your closet…", "Looking up what to wear there…", "The critic is being picky…", "Resisting the urge to shop…"];
@@ -355,7 +366,7 @@
                     ? closet.items.map((i) => pieceHTML(i, true)).join("")
                     : `<p class="empty-note" style="grid-column:1/-1">Nothing yet. Add photos of your clothes, or tell NOPE what you own.</p>`;
                 $("count").textContent = closet.items.length || "";
-                $("notes").innerHTML = closet.notes.map((n) => `<li><span>${esc(n)}</span></li>`).join("");
+                $("notes").innerHTML = closet.notes.map((n) => `<li><span>${esc(n)}</span><button class="x-note" data-note="${esc(n)}" title="Forget this">×</button></li>`).join("");
                 $("notes-empty").style.display = closet.notes.length ? "none" : "block";
                 drawMemory();
             }
@@ -376,6 +387,13 @@
                 const id = e.target.dataset?.id;
                 if (!id) return;
                 await fetch(`/closet/${closetId}/items/${id}`, { method: "DELETE" });
+                loadCloset();
+            });
+
+            $("notes").addEventListener("click", async (e) => {
+                const note = e.target.dataset?.note;
+                if (note === undefined) return;
+                await fetch(`/closet/${closetId}/notes?text=${encodeURIComponent(note)}`, { method: "DELETE" });
                 loadCloset();
             });
 
@@ -453,19 +471,53 @@
                 let r;
                 try { r = JSON.parse(result); } catch { return ""; }
                 if (!r.pieces) return "";
+                const n = r.rounds.length;
                 const badge = r.approved
-                    ? `<span class="badge ok">Critic approved · round ${r.rounds.length}</span>`
-                    : `<span class="badge warn">Critic still unhappy after ${r.rounds.length} rounds</span>`;
+                    ? `<span class="badge ok">Critic approved · round ${n}</span>`
+                    : r.outcome === "best_effort"
+                    ? `<span class="badge warn">Best I can do with your closet</span>`
+                    : `<span class="badge warn">Critic still unhappy after ${n} round${n > 1 ? "s" : ""}</span>`;
                 const gap = r.gap ? `<span class="badge warn">Missing: ${esc(r.gap)}</span>` : "";
                 const rounds = r.rounds
                     .map((x, i) => `<div class="round">Round ${i + 1}: ${x.problems.length ? x.problems.map(esc).join(" · ") : "approved"}</div>`)
                     .join("");
                 const pieces = r.pieces.map((p) => pieceHTML(closet.items.find((i) => i.id === p.id) || p, false)).join("");
-                return `<div class="card outfit">
+                const sources = r.search === "ok"
+                    ? `<div class="card"><div class="card-head"><div class="card-title"><b>Top Google results</b></div><span class="badge">${r.sources.length} sources</span></div>${r.sources
+                          .map((x) => `<div class="snip"><b>${esc(x.source || "web")}</b> ${esc(x.snippet)}</div>`).join("")}</div>`
+                    : r.search === "unavailable"
+                    ? `<div class="card quiet">Web search was unavailable, so this outfit comes from general dress-code knowledge.</div>`
+                    : "";
+                const leftOut = (r.left_out || []).length
+                    ? `<div class="pills">${r.left_out.map((p) => `<span class="pill"><b>left out</b>${esc(p.name)}</span>`).join("")}</div>`
+                    : "";
+                const hint = r.gap && r.closet_hint ? `<p class="hint">Look in your closet for ${esc(r.gap)}: ${esc(r.closet_hint)}</p>` : "";
+                return `${sources}<div class="card outfit">
                     <div class="card-head"><div class="card-title"><b>Outfit for ${esc(r.event)}</b></div><span>${badge} ${gap}</span></div>
                     <div class="row">${pieces}</div>
-                    <p class="how">${esc(r.how_to_wear)}</p>
+                    <p class="how">${esc(r.how_to_wear)}</p>${leftOut}${hint}
                     <details><summary>Stylist vs. critic</summary>${rounds}</details></div>`;
+            }
+
+            // The pageviews curve: a spike that fades is a microtrend, years of steady interest is a staple.
+            function trendHTML(call) {
+                let r;
+                try { r = JSON.parse(call.result); } catch { return ""; }
+                const entries = Object.entries(r.monthly_pageviews || {});
+                if (entries.length < 2) return "";
+                const values = entries.map(([, v]) => v);
+                const max = Math.max(...values), idx = values.indexOf(max);
+                const W = 600, H = 64, pad = 4;
+                const x = (i) => pad + (i / (values.length - 1)) * (W - 2 * pad);
+                const y = (v) => H - pad - (v / max) * (H - 2 * pad);
+                const points = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+                return `<div class="card">
+                    <div class="card-head"><div class="card-title"><b>Microtrend checker: ${esc(call.args.item)}</b></div><span class="badge">via Wikipedia</span></div>
+                    <svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+                        <polyline points="${points}" fill="none" stroke="#ff4d8d" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                        <circle cx="${x(idx).toFixed(1)}" cy="${y(max).toFixed(1)}" r="3.5" fill="#ff4d8d"/>
+                    </svg>
+                    <div class="spark-meta"><span>${esc(entries[0][0])}</span><span>peak ${esc(entries[idx][0])} (${max.toLocaleString()} views/mo)</span><span>${esc(entries[entries.length - 1][0])}</span></div></div>`;
             }
 
             function askHTML(a) {
@@ -509,14 +561,19 @@
                         try {
                             const r = JSON.parse(t.result);
                             const badge = $("top-badge");
-                            badge.className = "pill-badge " + (r.approved ? (r.gap ? "gap" : "ok") : "gap");
-                            badge.textContent = r.approved ? (r.gap ? `Critic approved · missing ${r.gap}` : "Outfit: critic approved") : "Outfit: critic unhappy";
+                            badge.className = "pill-badge " + (r.approved && !r.gap ? "ok" : "gap");
+                            badge.textContent = r.approved
+                                ? (r.gap ? `Critic approved · missing ${r.gap}` : "Outfit: critic approved")
+                                : r.outcome === "best_effort"
+                                ? `Best I can do · missing ${r.gap}`
+                                : "Outfit: critic unhappy";
                         } catch {}
                     }
                 }
 
                 const outfits = calls.filter((t) => t.name === "style_outfit").map((t) => outfitHTML(t.result)).join("");
-                const extras = outfits + data.approvals.map(askHTML).join("") + traceHTML(calls);
+                const trends = calls.filter((t) => ["check_trend", "suggest_secondhand"].includes(t.name)).map(trendHTML).join("");
+                const extras = outfits + trends + data.approvals.map(askHTML).join("") + traceHTML(calls);
                 addMessage("bot", (data.response || "").trim() ? `<div>${md(data.response)}</div>` : "", extras);
                 // The agent may have added pieces or notes.
                 if (calls.some((t) => ["add_to_closet", "remember"].includes(t.name))) loadCloset();

@@ -5,6 +5,7 @@
 
 Point the app at it with SERPAPI_URL=http://127.0.0.1:8002/search.json and any SERPAPI_KEY.
 Special queries: one containing FAILTEST returns a 500, EMPTYTEST returns no results, SLOWTEST waits 3s.
+GET /mode?fail=1 fails every search until /mode?fail=0.
 GET /stats returns how many searches arrived, and how many were forwarded to the real SerpAPI.
 """
 
@@ -20,6 +21,7 @@ import requests
 CACHE = Path(__file__).parent / "serp_cache.json"
 REAL_KEY = os.getenv("SERPAPI_REAL_KEY")
 cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+mode = {"fail": False}
 stats = {"searches": 0, "forwarded": 0, "cached_hits": 0, "bad_key": 0, "queries": []}
 
 
@@ -49,6 +51,9 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/stats":
             return self.send(200, stats)
+        if u.path == "/mode":  # /mode?fail=1 makes every search return a 500, /mode?fail=0 turns it off
+            mode["fail"] = parse_qs(u.query).get("fail", ["0"])[0] == "1"
+            return self.send(200, mode)
         p = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path != "/search.json":
             return self.send(404, {"error": "not found"})
@@ -58,7 +63,7 @@ class H(BaseHTTPRequestHandler):
             return self.send(401, {"error": "Invalid API key."})
         q = p.get("q", "")
         stats["queries"].append(q)
-        if "FAILTEST" in q:
+        if mode["fail"] or "FAILTEST" in q:
             return self.send(500, {"error": "simulated failure"})
         if "EMPTYTEST" in q:
             return self.send(200, {"organic_results": []})

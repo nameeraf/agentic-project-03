@@ -3,6 +3,7 @@ is a staple or a microtrend. Plus links to search for something secondhand."""
 
 import json
 import os
+import time
 from datetime import date, timedelta
 from urllib.parse import quote
 
@@ -60,6 +61,14 @@ def get_item_pageviews(item: str) -> str:
 SERPAPI_URL = os.getenv("SERPAPI_URL", "https://serpapi.com/search.json")
 MAX_SNIPPETS = 8
 
+# SerpAPI's free tier is about 100 searches a month, so remember each answer. The key is only the event
+# and venue, and the value is public search snippets, so it's safe to share between users. It lives in
+# this instance's memory: it's empty again after a restart. Only successful searches are stored, so an
+# error or an empty result is tried again next time.
+SEARCH_TTL = 24 * 3600
+SEARCH_CACHE_MAX = 256
+_search_cache: dict[str, tuple[float, str]] = {}
+
 
 def get_event_outfit_map(event_type: str, venue: str = "") -> str:
     """Search Google for what to wear to an event and return the result snippets."""
@@ -70,6 +79,9 @@ def get_event_outfit_map(event_type: str, venue: str = "") -> str:
                            "next_step": "Go from general dress-code knowledge and say sources weren't checked."})
 
     query = " ".join(f"what to wear to {event_type} {venue} outfit ideas".split())
+    cached = _search_cache.get(query.lower())
+    if cached and time.time() - cached[0] < SEARCH_TTL:
+        return cached[1]
     try:
         results = requests.get(SERPAPI_URL, params={"engine": "google", "q": query, "api_key": key},
                                timeout=45).json()
@@ -85,7 +97,22 @@ def get_event_outfit_map(event_type: str, venue: str = "") -> str:
     if not snippets:
         return json.dumps({"error": f"No articles found for '{query}'.",
                            "next_step": "Go from general dress-code knowledge and say sources weren't checked."})
-    return json.dumps({"query": query, "snippets": snippets})
+    answer = json.dumps({"query": query, "snippets": snippets})
+    if len(_search_cache) >= SEARCH_CACHE_MAX:
+        _search_cache.pop(min(_search_cache, key=lambda k: _search_cache[k][0]))  # drop the oldest
+    _search_cache[query.lower()] = (time.time(), answer)
+    return answer
+
+
+# What to look for in your own closet for a missing role (from NOPE v1).
+CLOSET_HINTS = {
+    "top": "a tee, tank, button-up or knit",
+    "bottom": "trousers, jeans or a skirt",
+    "dress": "a dress, jumpsuit or matching set",
+    "shoes": "sneakers, flats, boots or loafers",
+    "layer": "a jacket, blazer, cardigan or coat",
+    "accessory": "jewelry, a bag, a belt, a scarf, sunglasses or a watch",
+}
 
 
 def secondhand_links(item: str) -> dict:
