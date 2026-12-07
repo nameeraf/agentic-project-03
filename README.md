@@ -17,7 +17,7 @@ Live: https://REPLACE-ME.run.app
 4. Reload the page (new conversation) and ask: `What do you know about me?` It should list the jacket and both old and new notes, without you repeating anything.
 
 **2. Stylist vs. critic**
-1. With the sample closet loaded, click the chip `I have a rooftop party in Williamsburg on Friday. What do I wear?`
+1. With the sample closet loaded, click the **Rooftop party outfit** chip (it asks `I have a rooftop party in Williamsburg on Friday. What do I wear?`)
 2. You should see an outfit card with pieces from the closet, a badge saying which round the critic approved it in, and how to wear it.
 3. Open *Stylist vs. critic* on the card to see what the critic sent back in earlier rounds, if anything.
 
@@ -31,12 +31,21 @@ Photo upload works too (**Add photos**): Gemini names each piece and tags its ro
 
 ## Concepts
 
-| Concept | Group | Where |
-|---|---|---|
-| Memory across sessions | Memory and Context | [`closet.py`](closet.py) stores the closet and notes; the `look_in_closet`, `add_to_closet` and `remember` tools in [`app.py`](app.py) read and write it |
-| Generator/Critic pattern | Multi-Agent | [`stylist.py`](stylist.py): `stylist` drafts, `check()` applies the hard rules, `critic` judges the rest, up to 3 rounds |
-| Human-in-the-loop approval | Tools and Harnesses | `suggest_secondhand` in [`app.py`](app.py) (`needs_approval=True`), the `/approve` endpoint, and the approval card in [`index.html`](index.html) |
-| Model-as-a-judge w/ golden example and rubric | Evaluation | [`evals/judge.py`](evals/judge.py) and [`evals/cases.jsonl`](evals/cases.jsonl) |
+Four concepts, from four groups of the concept menu:
+
+- **Memory across sessions** (Memory and Context)
+- **Generator/Critic pattern** (Multi-Agent)
+- **Human-in-the-loop approval** (Tools and Harnesses)
+- **Model-as-a-judge with golden example and rubric** (Evaluation)
+
+Where each one lives:
+
+| Concept | Where |
+|---|---|
+| Memory across sessions | [`closet.py`](closet.py) stores the closet and notes; the `look_in_closet`, `add_to_closet` and `remember` tools in [`app.py`](app.py) read and write it |
+| Generator/Critic pattern | [`stylist.py`](stylist.py): `stylist` drafts, `check()` applies the hard rules, `critic` judges the rest, up to 3 rounds |
+| Human-in-the-loop approval | `suggest_secondhand` in [`app.py`](app.py) (`needs_approval=True`), the `/approve` endpoint, and the approval card in [`index.html`](index.html) |
+| Model-as-a-judge | [`evals/judge.py`](evals/judge.py) and [`evals/cases.jsonl`](evals/cases.jsonl) |
 
 ## Evals
 
@@ -46,7 +55,7 @@ uv run evals/judge.py
 
 Runs the 8 cases in `evals/cases.jsonl` through the stylist and critic, then a judge model scores each outfit from 1 to 5 on five rubric lines: uses the closet, fits the event, no needless buying, respects the notes, and styling. One check is deterministic: did it name a gap exactly when the case expects one? Results go to `evals/results.json`.
 
-Set `JUDGE_MODEL` to grade with a different model than the one being graded.
+The judge defaults to `gemini-3.5-flash`, a stronger model than the flash-lite that writes the outfits. Set `JUDGE_MODEL` to use another one.
 
 ## Run locally
 

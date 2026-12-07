@@ -3,3 +3,4 @@
 __pycache__/
 closets/
 conversations.db*
+tests/serp_cache.json

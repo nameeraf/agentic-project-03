@@ -41,8 +41,10 @@ notes about them, the event, and sometimes what articles say people wear there.
 - Respect the notes. If they say they never wear heels, don't put them in heels.
 - Restyle before you give up on a piece: a slip skirt with a tee and sneakers is a day look, the same
   skirt with a tank and boots is a night look.
-- Leave out pieces that would look wrong at this event, even if that leaves a role empty. A hoodie is
-  still not a wedding top.
+- Leave out a piece that looks wrong at this event only if something else in the closet can fill its
+  role. A hoodie is not a wedding top, but if the hoodie is the only top they own, still use the best
+  piece they have for each role, style it as well as you can, and name the role that falls short as
+  the gap. Never return an outfit with no pieces.
 - If a role is left empty, name it as the gap: the one role nothing they own can fill for this event.
   Name 'dress' if a dress would replace both the top and the bottom. A gap is a last resort.
 - If you get feedback from the critic, fix every problem it names.""",
@@ -63,6 +65,10 @@ Reject if:
 - It ignores something in the notes.
 - how_to_wear is vague ("style it how you like").
 
+If nothing in the closet suits the event, a best-effort outfit with an honest gap is correct. Don't
+reject it for formality the closet can't meet; the gap already says so. Do reject the same pieces if
+the stylist claims no gap.
+
 Don't reject over taste. If it's a reasonable outfit a friend with good taste would sign off on, approve
 it. Keep each problem to one sentence.""",
     model=gemini(),
@@ -82,6 +88,11 @@ def check(outfit: Outfit, items: list[dict]) -> list[str]:
     """The rules that don't need a model."""
     by_id = {i["id"]: i for i in items}
     problems = [f"{x} isn't in the closet. Use ids from the list." for x in outfit.item_ids if x not in by_id]
+    if not any(x in by_id for x in outfit.item_ids):
+        problems.append("The outfit has no pieces. Build the best outfit you can from the closet and "
+                        "name only the one missing role as the gap.")
+    if not outfit.how_to_wear.strip():
+        problems.append("how_to_wear is empty. Say how to put the pieces together.")
 
     roles = {by_id[x]["role"] for x in outfit.item_ids if x in by_id}
     gap = outfit.gap.strip().lower()
@@ -114,7 +125,9 @@ async def style(closet: dict, event: str, research: str = "") -> dict:
         critic_ran = False
         if not problems:
             # Only spend a critic call on drafts that pass the rules.
-            verdict = (await Runner.run(critic, f"{brief}\n\nThe stylist's outfit:\n{draft.model_dump_json()}")).final_output
+            earlier = "".join(f"\nRound {n} you said: {'; '.join(r['problems'])}" for n, r in enumerate(rounds, 1) if r["critic_ran"] and r["problems"])
+            history = f"\n\nYou already critiqued earlier drafts. Stay consistent with it and don't reverse yourself:{earlier}" if earlier else ""
+            verdict = (await Runner.run(critic, f"{brief}\n\nThe stylist's outfit:\n{draft.model_dump_json()}{history}")).final_output
             critic_ran = True
             problems = [] if verdict.approved else (verdict.problems or ["Rejected without a reason."])
 

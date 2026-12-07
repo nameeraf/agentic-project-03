@@ -10,7 +10,7 @@
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
-            href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=JetBrains+Mono&display=swap"
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800&family=JetBrains+Mono&display=swap"
             rel="stylesheet"
         />
         <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
@@ -26,149 +26,279 @@
                 --ink: #fbeff5;
                 --muted: #8f7488;
                 --pink: #f2407c;
+                --pink-2: #b82a55;
                 --pink-soft: #34111f;
                 --gold: #ffcf6e;
                 --sans: "DM Sans", system-ui, sans-serif;
                 --mono: "JetBrains Mono", ui-monospace, monospace;
             }
             * { box-sizing: border-box; margin: 0; padding: 0; }
+            html {
+                /* 16px up to ~1500px wide, then grows with the window */
+                font-size: clamp(16px, 1.07vw, 26px);
+            }
             html, body { height: 100%; }
             body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; overflow: hidden; }
             button { font: inherit; cursor: pointer; }
             button:disabled { opacity: 0.4; cursor: default; }
             a { color: var(--gold); }
+            .app { display: grid; grid-template-columns: 23rem 1fr; height: 100vh; }
 
-            .app { display: grid; grid-template-columns: 22rem 1fr; height: 100vh; }
-
-            /* Closet */
+            /* ---------- Sidebar ---------- */
             .side {
                 background: linear-gradient(180deg, #2c0e2b 0%, #14051b 38%, var(--side) 100%);
                 border-right: 1px solid #25102b;
-                overflow-y: auto;
-                padding: 1.8rem 1.1rem 1.5rem;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
             }
-            .brand { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.6rem; }
+            .side-scroll { flex: 1; overflow-y: auto; padding: 2rem 1rem 1rem; }
+            .brand { display: flex; align-items: center; gap: 1rem; padding-left: 0.55rem; margin-bottom: 1.7rem; }
             .logo {
-                width: 3rem; height: 3rem; border-radius: 0.9rem; flex: none;
+                width: 3.45rem; height: 3.45rem; border-radius: 1rem; flex: none;
                 background: linear-gradient(135deg, #e8396f, #b32754);
-                display: grid; place-items: center; font-size: 1.5rem;
+                display: grid; place-items: center; font-size: 1.75rem; line-height: 1;
+                box-shadow: 0 8px 26px rgba(232, 57, 111, 0.28);
             }
-            .brand h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
-            .brand small { display: block; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 0.35rem; }
-            .label { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 0.6rem; display: flex; justify-content: space-between; }
-            .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-            .btn { background: var(--pink); color: white; border: none; border-radius: 0.6rem; padding: 0.5rem 0.9rem; font-weight: 700; font-size: 0.85rem; }
+            .brand h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+            .brand small { display: block; font-size: 0.76rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.4rem; }
+
+            .stat-card {
+                background: linear-gradient(160deg, #35122f 0%, #1d0a22 100%);
+                border: 1px solid #3a1536;
+                border-radius: 1.5rem;
+                padding: 1.4rem 1.6rem 1.3rem;
+            }
+            .label { font-size: 0.8rem; letter-spacing: 0.17em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+            .big { font-size: 4rem; font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; color: var(--pink); margin: 0.35rem 0 0.15rem; }
+            .big small { font-size: 1.3rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+            .sub { color: var(--muted); font-size: 1.05rem; }
+            .bar-note { margin-top: 1rem; font-size: 0.82rem; color: var(--muted); }
+
+            .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.1rem; padding: 0 0.4rem; }
+            .btn { background: var(--pink); color: #fff; border: none; border-radius: 999px; padding: 0.6rem 1.1rem; font-weight: 700; font-size: 0.9rem; }
             .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
-            .btn.ghost:hover { border-color: var(--pink); }
-            #status { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; min-height: 1.2em; }
+            .btn.ghost:hover { border-color: var(--pink-2); }
+            #status { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0.4rem 0; min-height: 1.2em; }
+
+            .group { margin-top: 2rem; padding: 0 0.4rem; }
+            .group .label { margin-bottom: 0.7rem; }
+            .group .label em { font-style: normal; color: var(--pink); font-weight: 700; letter-spacing: 0; }
+            .empty-note { color: var(--muted); font-size: 0.92rem; font-style: italic; }
+            .source { margin: -0.2rem 0 0.4rem; font-size: 0.82rem; color: var(--pink); }
 
             .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
-            .piece { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 0.7rem; overflow: hidden; }
+            .piece { position: relative; background: var(--card); border: 1px solid #2a1331; border-radius: 0.8rem; overflow: hidden; }
             .piece .pic { aspect-ratio: 1; background-size: cover; background-position: center; display: grid; place-items: center; }
             .piece .swatch { width: 40%; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.15); }
-            .piece .name { font-size: 0.68rem; padding: 0.3rem 0.4rem 0.4rem; line-height: 1.25; color: #e9d7e1; }
-            .piece .role { font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-            .piece .x { position: absolute; top: 0.2rem; right: 0.2rem; background: rgba(0, 0, 0, 0.6); color: white; border: none; border-radius: 50%; width: 1.3rem; height: 1.3rem; font-size: 0.75rem; display: none; }
+            .piece .name { font-size: 0.74rem; padding: 0.3rem 0.45rem 0.45rem; line-height: 1.25; color: #e9d7e1; }
+            .piece .role { font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+            .piece .x { position: absolute; top: 0.2rem; right: 0.2rem; background: rgba(0, 0, 0, 0.6); color: #fff; border: none; border-radius: 50%; width: 1.3rem; height: 1.3rem; font-size: 0.75rem; display: none; }
             .piece:hover .x { display: block; }
-            .empty { color: var(--muted); font-size: 0.85rem; }
-            #notes { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
-            #notes li { background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.4rem 0.6rem; font-size: 0.82rem; }
-            .forget { background: none; border: none; color: var(--muted); font-size: 0.75rem; text-decoration: underline; margin-top: 1.4rem; }
 
-            /* Chat */
-            .main { display: flex; flex-direction: column; min-height: 0; }
-            .top { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 2rem; border-bottom: 1px solid var(--line); }
-            .top p { color: var(--muted); font-size: 0.92rem; }
-            #messages { flex: 1; overflow-y: auto; padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
-            .msg { max-width: 46rem; }
-            .msg.user { align-self: flex-end; background: var(--card-2); border: 1px solid var(--line); padding: 0.6rem 0.9rem; border-radius: 1rem 1rem 0.3rem 1rem; }
-            .msg.assistant .content p, .msg.assistant .content ul { margin: 0.35rem 0; }
-            .msg.assistant .content li { margin-left: 1.2rem; }
-            .msg.loading { color: var(--muted); }
+            .list { list-style: none; }
+            .list li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.55rem 0; font-size: 1.05rem; }
+            .list li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); opacity: 0.85; align-self: center; }
+            .list li span:first-of-type { flex: 1; }
+            .list .tag { color: var(--pink); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+            .forget { background: none; border: none; color: var(--muted); font-size: 0.82rem; text-decoration: underline; margin-top: 1rem; }
 
-            #chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-            .chip { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.86rem; text-align: left; }
-            .chip:hover { border-color: var(--pink); }
+            .howto { list-style: none; counter-reset: s; }
+            .howto li { counter-increment: s; display: flex; gap: 0.75rem; font-size: 0.92rem; color: var(--muted); padding: 0.4rem 0; }
+            .howto li::before {
+                content: counter(s); flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+                background: var(--pink-soft); color: var(--pink); font-weight: 700; font-size: 0.78rem;
+                display: grid; place-items: center;
+            }
+            .howto b { color: var(--ink); font-weight: 500; }
 
-            .outfit { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 0.9rem; margin-top: 0.7rem; }
-            .outfit .row { display: flex; gap: 0.5rem; overflow-x: auto; }
-            .outfit .piece { width: 6rem; flex: none; }
-            .outfit .how { font-size: 0.88rem; margin-top: 0.6rem; color: #e9d7e1; }
-            .badge { display: inline-block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.6rem; }
+            .tools-list { list-style: none; }
+            .tools-list li { font-size: 0.86rem; color: var(--muted); padding: 0.5rem 0; }
+            .tools-list b { display: block; color: var(--ink); font-weight: 700; font-size: 0.95rem; }
+            .tools-list code { display: block; font-family: var(--mono); font-size: 0.74rem; color: var(--pink); margin-bottom: 0.15rem; }
+
+            .side-foot { border-top: 1px solid #25102b; padding: 1.15rem 1.6rem; font-size: 0.98rem; color: var(--muted); display: flex; align-items: center; gap: 0.7rem; }
+            .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+
+            /* ---------- Main chat ---------- */
+            .main {
+                display: flex; flex-direction: column; min-width: 0; min-height: 0;
+                background: radial-gradient(ellipse at 85% -5%, #1b0923 0%, transparent 52%), var(--bg);
+            }
+            .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.7rem 2.6rem 1.4rem; border-bottom: 1px solid #1f0e26; }
+            .top h2 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+            .top p { color: var(--muted); font-size: 1.05rem; margin-top: 0.15rem; }
+            .top-right { display: flex; align-items: center; gap: 0.7rem; flex: none; }
+            .pill-badge { border: 1px solid #5a1f3e; background: rgba(242, 64, 124, 0.07); color: var(--pink); border-radius: 999px; padding: 0.75rem 1.5rem; font-size: 1.05rem; font-weight: 500; white-space: nowrap; }
+            .pill-badge.ok { border-color: #1f5a3a; background: rgba(61, 220, 132, 0.07); color: #7ee2a4; }
+            .pill-badge.gap { border-color: #5a4416; background: rgba(255, 207, 110, 0.07); color: var(--gold); }
+            .ghost-pill { background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 0.75rem 1.2rem; font-size: 1rem; }
+            .ghost-pill:hover { color: var(--ink); border-color: var(--pink-2); }
+
+            #scroll { flex: 1; overflow-y: auto; padding: 1.8rem 2.6rem 1rem; }
+            #messages { display: flex; flex-direction: column; gap: 1.4rem; }
+            .msg { display: flex; flex-direction: column; gap: 0.7rem; max-width: 72%; }
+            .msg.me { align-self: flex-end; align-items: flex-end; }
+            .bubble { background: var(--card); border: 1px solid #2a1331; border-radius: 1.9rem; padding: 1.4rem 1.9rem 1rem; font-size: 1.25rem; line-height: 1.6; }
+            .me .bubble { background: linear-gradient(135deg, #ee3b74, #b52a55); border: none; border-radius: 1.9rem 0.4rem 1.9rem 1.9rem; padding: 1.05rem 1.9rem 0.8rem; }
+            .bubble p + p, .bubble ul + p, .bubble p + ul { margin-top: 0.7rem; }
+            .bubble ul, .bubble ol { padding-left: 1.3rem; }
+            .bubble strong { color: var(--pink); }
+            .me .bubble strong { color: #fff; }
+            .bubble .time { display: block; text-align: right; font-size: 0.82rem; line-height: 1.2; color: var(--muted); margin-top: 0.7rem; }
+            .me .bubble .time { color: rgba(255, 255, 255, 0.68); margin-top: 0.4rem; }
+            .thinking { color: var(--muted); font-style: italic; }
+
+            .tools { display: grid; gap: 0.7rem; }
+            .card { background: var(--card-2); border: 1px solid #301535; border-radius: 20px; padding: 0.9rem 1.15rem; min-width: 0; }
+            .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+            .card-title { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+            .card-title b { color: var(--ink); font-weight: 700; }
+            .badge { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.75rem; border-radius: 999px; background: var(--pink-soft); color: var(--pink); text-transform: uppercase; letter-spacing: 0.05em; }
             .badge.ok { background: #12301f; color: #7ee2a4; }
-            .badge.no { background: var(--pink-soft); color: var(--pink); }
-            .badge.gap { background: #3a2a0c; color: var(--gold); margin-left: 0.3rem; }
-
-            .ask { background: #1f1508; border: 1px solid #5a4416; border-radius: 1rem; padding: 0.9rem 1rem; margin-top: 0.7rem; }
-            .ask p { font-size: 0.92rem; }
-            .ask .actions { margin-top: 0.7rem; }
-
-            details { margin-top: 0.6rem; font-size: 0.78rem; color: var(--muted); }
+            .badge.warn { background: #3a2a10; color: var(--gold); }
+            .outfit .row { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.2rem; }
+            .outfit .piece { width: 6.5rem; flex: none; }
+            .outfit .how { font-size: 0.95rem; margin-top: 0.7rem; color: #e9d7e1; }
+            .round { font-size: 0.86rem; color: var(--muted); margin-top: 0.3rem; }
+            .ask { background: #1f1508; border-color: #5a4416; }
+            .ask p { font-size: 1rem; }
+            .ask .why { color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
+            .ask .actions { padding: 0; margin-top: 0.8rem; }
+            details { margin-top: 0.4rem; font-size: 0.8rem; color: var(--muted); }
             summary { cursor: pointer; }
-            .tool { font-family: var(--mono); font-size: 0.7rem; background: #0c0510; border-left: 3px solid var(--pink); padding: 0.4rem 0.6rem; margin: 0.4rem 0; white-space: pre-wrap; word-break: break-word; color: #cdb9c6; max-height: 14rem; overflow-y: auto; }
-            .round { margin: 0.3rem 0 0.3rem 0.2rem; }
+            .tool { font-family: var(--mono); font-size: 0.72rem; background: var(--bg); border-left: 3px solid var(--pink); border-radius: 6px; padding: 0.45rem 0.65rem; margin: 0.4rem 0; white-space: pre-wrap; word-break: break-word; color: #cdb9c6; max-height: 14rem; overflow-y: auto; }
 
-            form { display: flex; gap: 0.6rem; padding: 1rem 2rem 1.4rem; border-top: 1px solid var(--line); }
-            input[type="text"] { flex: 1; min-width: 0; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 0.8rem; padding: 0.8rem 1rem; font-size: 1rem; outline: none; }
-            input[type="text"]:focus { border-color: var(--pink); }
+            /* ---------- Chips + composer ---------- */
+            .dock { padding: 0.5rem 2.6rem 1.1rem; }
+            .chips { display: flex; flex-wrap: nowrap; gap: 0.5rem; margin-bottom: 1.3rem; overflow-x: auto; scrollbar-width: none; }
+            .chips::-webkit-scrollbar { display: none; }
+            .chip { background: var(--card); border: 1px solid #301535; color: var(--ink); border-radius: 999px; padding: 0.7rem 1rem; font-size: 1rem; white-space: nowrap; text-align: center; flex: 1 0 auto; transition: border-color 0.15s, background 0.15s; }
+            .chip:hover { border-color: var(--pink); background: var(--pink-soft); }
+            .composer { display: flex; gap: 0.9rem; }
+            #user-input { flex: 1; min-width: 0; height: 4.5rem; background: #130818; border: 1px solid var(--line); border-radius: 1.9rem; color: var(--ink); font: inherit; font-size: 1.2rem; padding: 0 1.9rem; outline: none; }
+            #user-input:focus { border-color: #6a2650; }
+            #user-input::placeholder { color: #75586d; }
+            #send-btn { width: 4.5rem; height: 4.5rem; flex: none; border: none; border-radius: 1.65rem; background: linear-gradient(135deg, #ee3b74, #b52a55); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(232, 57, 111, 0.25); }
+            #send-btn svg { width: 1.6rem; height: 1.6rem; }
+            .fine { text-align: center; color: #5b4256; font-size: 1.02rem; margin-top: 1.1rem; }
 
-            @media (max-width: 800px) {
+            @media (max-width: 860px) {
+                html { font-size: 16px; }
                 body { overflow: auto; }
                 .app { grid-template-columns: 1fr; height: auto; }
+                .side { max-height: 45vh; }
                 .main { height: 100vh; }
+                .top { padding: 1rem 1rem 0.8rem; }
+                .pill-badge { display: none; }
+                #scroll { padding: 1rem 1rem 0.5rem; }
+                .dock { padding: 0.3rem 1rem 0.8rem; }
+                .msg { max-width: 96%; }
+                #user-input, #send-btn { height: 3.6rem; }
+                #send-btn { width: 3.6rem; }
             }
         </style>
     </head>
     <body>
         <div class="app">
             <aside class="side">
-                <div class="brand">
-                    <div class="logo">🙅</div>
-                    <div>
-                        <h1>NOPE</h1>
-                        <small>v2 · the closet that remembers</small>
+                <div class="side-scroll">
+                    <div class="brand">
+                        <div class="logo" aria-hidden="true">🚫</div>
+                        <div>
+                            <h1>NOPE.</h1>
+                            <small>The anti-shopping agent</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="label">Saved for next time</div>
+                        <div class="big" id="progress-num">&ndash;</div>
+                        <div class="sub" id="progress-sub">Add what you own to start</div>
+                        <div class="bar-note">Your closet and notes are kept between visits. Close the tab and come back: they're still here.</div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn" id="upload">Add photos</button>
+                        <button class="btn ghost" id="sample">Use a sample closet</button>
+                        <input type="file" id="file" accept="image/*" multiple hidden />
+                    </div>
+                    <div id="status"></div>
+
+                    <div class="group">
+                        <div class="label"><span>Your closet</span><em id="count"></em></div>
+                        <div class="grid" id="closet"></div>
+                    </div>
+
+                    <div class="group">
+                        <div class="label">What NOPE remembers</div>
+                        <ul class="list" id="notes"></ul>
+                        <p class="empty-note" id="notes-empty">Nothing yet.</p>
+                        <button class="forget" id="forget">Forget my closet</button>
+                    </div>
+
+                    <div class="group">
+                        <div class="label">Microtrend checker</div>
+                        <p class="source">Wikipedia pageviews since 2015</p>
+                        <ul class="list" id="checks-list"></ul>
+                        <p class="empty-note" id="checks-empty">None yet. Ask me about anything you want to buy.</p>
+                    </div>
+
+                    <div class="group">
+                        <div class="label">How to use it</div>
+                        <ol class="howto">
+                            <li><span><b>Add what you own</b>: upload photos, use the sample closet, or just say it in the chat.</span></li>
+                            <li><span><b>Name the event</b> you're dressing for. A stylist drafts the outfit and a critic checks it.</span></li>
+                            <li><span><b>Or name what you want to buy</b>: the microtrend checker says if it's a staple or a spike.</span></li>
+                            <li><span><b>Come back anytime.</b> NOPE remembers your closet. It always asks before pointing you to a purchase.</span></li>
+                        </ol>
+                    </div>
+
+                    <div class="group">
+                        <div class="label">Under the hood</div>
+                        <ul class="tools-list">
+                            <li><b>Closet memory</b><code>look_in_closet · add_to_closet · remember</code>Your pieces and notes are saved between visits, so you never retype your wardrobe.</li>
+                            <li><b>Stylist and critic</b><code>style_outfit</code>Searches Google for what people wear to the event, then a stylist drafts an outfit from your closet and a critic sends it back, up to 3 rounds, if it doesn't suit the event or the "missing piece" is really an excuse to shop.</li>
+                            <li><b>Microtrend checker</b><code>check_trend</code>Wikipedia pageviews since 2015: lasting interest or a passing spike.</li>
+                            <li><b>Ask first</b><code>suggest_secondhand</code>Only if something is truly missing. It pauses for your OK, then points you secondhand: Poshmark, Depop and eBay.</li>
+                        </ul>
                     </div>
                 </div>
-
-                <div class="actions">
-                    <button class="btn" id="upload">Add photos</button>
-                    <button class="btn ghost" id="sample">Use a sample closet</button>
-                    <input type="file" id="file" accept="image/*" multiple hidden />
-                </div>
-                <div id="status"></div>
-
-                <div class="label"><span>Your closet</span><span id="count"></span></div>
-                <div class="grid" id="closet"></div>
-
-                <div class="label"><span>What NOPE remembers about you</span></div>
-                <ul id="notes"></ul>
-
-                <button class="forget" id="forget">Forget my closet</button>
+                <div class="side-foot"><span class="dot"></span><span id="foot-text">Ready &middot; 0 tool calls this session</span></div>
             </aside>
 
-            <main class="main">
+            <section class="main">
                 <div class="top">
-                    <p>Tell me where you're going. I'll dress you from what you own.</p>
-                    <button class="btn ghost" id="new-chat">New chat</button>
-                </div>
-                <div id="messages">
-                    <div id="chips">
-                        <button class="chip">I have a rooftop party in Williamsburg on Friday. What do I wear?</button>
-                        <button class="chip">I'm a wedding guest in June, outdoors. Help.</button>
-                        <button class="chip">Tech job interview Monday. Also, I never wear anything yellow.</button>
+                    <div>
+                        <h2>Chat with NOPE</h2>
+                        <p>Tell me the event, what you own, or what you want to buy.</p>
+                    </div>
+                    <div class="top-right">
+                        <span class="pill-badge" id="top-badge">Outfit: not checked</span>
+                        <button class="ghost-pill" id="new-chat" title="Start a new conversation">New chat</button>
                     </div>
                 </div>
-                <form id="form">
-                    <input type="text" id="input" placeholder="Where are you going?" autocomplete="off" />
-                    <button class="btn" id="send">Send</button>
-                </form>
-            </main>
+
+                <div id="scroll"><div id="messages"></div></div>
+
+                <div class="dock">
+                    <div class="chips" id="chips" aria-label="Sample queries"></div>
+                    <form class="composer" id="form">
+                        <input type="text" id="user-input" placeholder="The event, what you own, or what you want to buy..." autocomplete="off" />
+                        <button id="send-btn" aria-label="Send">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                        </button>
+                    </form>
+                    <p class="fine">NOPE will judge you. Lovingly.</p>
+                </div>
+            </section>
         </div>
 
         <script>
             const $ = (id) => document.getElementById(id);
             const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
             const md = (s) => DOMPurify.sanitize(marked.parse(s || ""));
+            const clock = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
             // The closet id lives in localStorage, so the closet survives a reload. The chat doesn't:
             // every page load starts a new conversation, which is the point of memory across sessions.
@@ -179,11 +309,34 @@
             }
             let sessionId = null;
             let closet = { items: [], notes: [] };
+            let toolCallCount = 0;
+            const trendChecks = new Map(); // item -> peak year, from check_trend results
 
-            // --- Closet ---
+            const SAMPLES = [
+                { label: "Rooftop party outfit", text: "I have a rooftop party in Williamsburg on Friday. What do I wear?" },
+                { label: "Wedding guest in June", text: "I'm a wedding guest in June, outdoors. Help." },
+                { label: "Tech interview", text: "Tech job interview Monday. Also, I never wear anything yellow." },
+                { label: "Loafers: trend or staple?", text: "Everyone says I need loafers for my job interview. Are loafers a trend or a staple?" },
+                { label: "Should I buy jeggings?", text: "Should I buy jeggings?" },
+            ];
+            const LOADING_LINES = ["Checking your closet…", "Looking up what to wear there…", "The critic is being picky…", "Resisting the urge to shop…"];
+
+            // --- Sidebar ---
+
+            // A swatch colour from words like "light blue" or "cream". CSS doesn't know cream or charcoal.
+            const EXTRA_COLORS = { cream: "#f3e9d2", charcoal: "#36454f", beige: "#d9c3a0", camel: "#c19a6b", nude: "#e3bc9a", khaki: "#bdb76b", denim: "#4a6fa5" };
+            function swatchColor(c) {
+                const words = String(c || "").toLowerCase().trim().split(/\s+/);
+                const word = words.pop();
+                const base = EXTRA_COLORS[word] || (CSS.supports("color", word) ? word : null);
+                if (!base) return "#3a2440";
+                if (["light", "pale"].includes(words[0])) return `color-mix(in srgb, ${base} 45%, white)`;
+                if (["dark", "deep"].includes(words[0])) return `color-mix(in srgb, ${base} 55%, black)`;
+                return base;
+            }
 
             function pieceHTML(item, removable) {
-                const color = item.color && CSS.supports("color", item.color.split(" ").pop()) ? item.color.split(" ").pop() : "#3a2440";
+                const color = swatchColor(item.color);
                 const pic = item.photo
                     ? `<div class="pic" style="background-image:url('${item.photo}')"></div>`
                     : `<div class="pic"><div class="swatch" style="background:${esc(color)}"></div></div>`;
@@ -191,14 +344,27 @@
                 return `<div class="piece">${x}${pic}<div class="name"><div class="role">${esc(item.role)}</div>${esc(item.name)}</div></div>`;
             }
 
+            function drawMemory() {
+                const n = closet.items.length, k = closet.notes.length;
+                $("progress-num").innerHTML = n ? `${n}<small> piece${n > 1 ? "s" : ""}</small>` : "&ndash;";
+                $("progress-sub").textContent = !n && !k ? "Add what you own to start" : `${k} note${k === 1 ? "" : "s"} about you`;
+            }
+
             function drawCloset() {
                 $("closet").innerHTML = closet.items.length
                     ? closet.items.map((i) => pieceHTML(i, true)).join("")
-                    : `<p class="empty" style="grid-column:1/-1">Nothing yet. Add photos of your clothes, or tell NOPE what you own.</p>`;
-                $("count").textContent = closet.items.length ? closet.items.length : "";
-                $("notes").innerHTML = closet.notes.length
-                    ? closet.notes.map((n) => `<li>${esc(n)}</li>`).join("")
-                    : `<li class="empty" style="background:none;border:none;padding:0">Nothing yet.</li>`;
+                    : `<p class="empty-note" style="grid-column:1/-1">Nothing yet. Add photos of your clothes, or tell NOPE what you own.</p>`;
+                $("count").textContent = closet.items.length || "";
+                $("notes").innerHTML = closet.notes.map((n) => `<li><span>${esc(n)}</span></li>`).join("");
+                $("notes-empty").style.display = closet.notes.length ? "none" : "block";
+                drawMemory();
+            }
+
+            function drawChecks() {
+                $("checks-list").innerHTML = [...trendChecks]
+                    .map(([item, peak]) => `<li><span>${esc(item)}</span><span class="tag">${esc(peak)}</span></li>`)
+                    .join("");
+                $("checks-empty").style.display = trendChecks.size ? "none" : "block";
             }
 
             async function loadCloset() {
@@ -257,8 +423,7 @@
                             body: JSON.stringify({ image: await shrink(file) }),
                         });
                         if (!res.ok) throw new Error((await res.json()).detail);
-                        const item = await res.json();
-                        closet.items.push(item);
+                        closet.items.push(await res.json());
                         drawCloset();
                     } catch (err) {
                         $("status").textContent = `Photo ${n + 1}: ${err.message || "couldn't read it"}`;
@@ -271,13 +436,16 @@
 
             // --- Chat ---
 
-            function addMessage(role, html) {
-                $("chips")?.remove();
+            const scrollDown = () => ($("scroll").scrollTop = $("scroll").scrollHeight);
+
+            // One message: an optional bubble (HTML), then any cards under it.
+            function addMessage(who, bubbleHTML, extrasHTML = "", cls = "") {
                 const div = document.createElement("div");
-                div.className = `msg ${role}`;
-                div.innerHTML = html;
+                div.className = `msg ${who}`;
+                const bubble = bubbleHTML ? `<div class="bubble ${cls}">${bubbleHTML}<span class="time">${clock()}</span></div>` : "";
+                div.innerHTML = bubble + (extrasHTML ? `<div class="tools">${extrasHTML}</div>` : "");
                 $("messages").appendChild(div);
-                $("messages").scrollTop = $("messages").scrollHeight;
+                scrollDown();
                 return div;
             }
 
@@ -287,70 +455,115 @@
                 if (!r.pieces) return "";
                 const badge = r.approved
                     ? `<span class="badge ok">Critic approved · round ${r.rounds.length}</span>`
-                    : `<span class="badge no">Critic still unhappy after ${r.rounds.length} rounds</span>`;
-                const gap = r.gap ? `<span class="badge gap">Missing: ${esc(r.gap)}</span>` : "";
+                    : `<span class="badge warn">Critic still unhappy after ${r.rounds.length} rounds</span>`;
+                const gap = r.gap ? `<span class="badge warn">Missing: ${esc(r.gap)}</span>` : "";
                 const rounds = r.rounds
                     .map((x, i) => `<div class="round">Round ${i + 1}: ${x.problems.length ? x.problems.map(esc).join(" · ") : "approved"}</div>`)
                     .join("");
                 const pieces = r.pieces.map((p) => pieceHTML(closet.items.find((i) => i.id === p.id) || p, false)).join("");
-                return `<div class="outfit">${badge}${gap}<div class="row">${pieces}</div>
+                return `<div class="card outfit">
+                    <div class="card-head"><div class="card-title"><b>Outfit for ${esc(r.event)}</b></div><span>${badge} ${gap}</span></div>
+                    <div class="row">${pieces}</div>
                     <p class="how">${esc(r.how_to_wear)}</p>
                     <details><summary>Stylist vs. critic</summary>${rounds}</details></div>`;
             }
 
             function askHTML(a) {
-                return `<div class="ask"><p>NOPE wants to point you to <b>${esc(a.args.item)}</b>, secondhand.</p>
-                    <p style="color:var(--muted);font-size:.85rem;margin-top:.2rem">${esc(a.args.why)}</p>
+                return `<div class="card ask"><div class="card-head"><div class="card-title"><b>NOPE is asking first</b></div></div>
+                    <p>NOPE wants to point you to <b>${esc(a.args.item)}</b>, secondhand.</p>
+                    <p class="why">${esc(a.args.why)}</p>
                     <div class="actions">
                         <button class="btn" data-call="${esc(a.call_id)}" data-ok="1">OK, show me</button>
                         <button class="btn ghost" data-call="${esc(a.call_id)}" data-ok="0">No, I'll make it work</button>
                     </div></div>`;
             }
 
+            function traceHTML(calls) {
+                if (!calls.length) return "";
+                const rows = calls.map((t) => `<div class="tool">${esc(t.name)}(${esc(JSON.stringify(t.args))})\n→ ${esc(t.result.slice(0, 1500))}</div>`).join("");
+                return `<div class="card"><details style="margin:0"><summary>${calls.length} tool call${calls.length > 1 ? "s" : ""}</summary>${rows}</details></div>`;
+            }
+
+            function peakYear(result) {
+                try {
+                    const months = JSON.parse(result).monthly_pageviews;
+                    const top = Object.entries(months).sort((a, b) => b[1] - a[1])[0];
+                    return top ? `peak ${top[0].slice(0, 4)}` : "no data";
+                } catch {
+                    return "no data";
+                }
+            }
+
             function render(data) {
                 sessionId = data.session_id;
-                const outfits = data.tool_calls.filter((t) => t.name === "style_outfit").map((t) => outfitHTML(t.result)).join("");
-                const trace = data.tool_calls.length
-                    ? `<details><summary>${data.tool_calls.length} tool call${data.tool_calls.length > 1 ? "s" : ""}</summary>${data.tool_calls
-                          .map((t) => `<div class="tool">${esc(t.name)}(${esc(JSON.stringify(t.args))})\n→ ${esc(t.result.slice(0, 1500))}</div>`)
-                          .join("")}</details>`
-                    : "";
-                addMessage("assistant", `<div class="content">${md(data.response)}</div>${outfits}${data.approvals.map(askHTML).join("")}${trace}`);
+                const calls = data.tool_calls;
+                toolCallCount += calls.length;
+                $("foot-text").textContent = `Ready · ${toolCallCount} tool call${toolCallCount === 1 ? "" : "s"} this session`;
+
+                for (const t of calls) {
+                    if (t.name === "check_trend") {
+                        trendChecks.set(t.args.item, peakYear(t.result));
+                        drawChecks();
+                    }
+                    if (t.name === "style_outfit") {
+                        try {
+                            const r = JSON.parse(t.result);
+                            const badge = $("top-badge");
+                            badge.className = "pill-badge " + (r.approved ? (r.gap ? "gap" : "ok") : "gap");
+                            badge.textContent = r.approved ? (r.gap ? `Critic approved · missing ${r.gap}` : "Outfit: critic approved") : "Outfit: critic unhappy";
+                        } catch {}
+                    }
+                }
+
+                const outfits = calls.filter((t) => t.name === "style_outfit").map((t) => outfitHTML(t.result)).join("");
+                const extras = outfits + data.approvals.map(askHTML).join("") + traceHTML(calls);
+                addMessage("bot", (data.response || "").trim() ? `<div>${md(data.response)}</div>` : "", extras);
                 // The agent may have added pieces or notes.
-                if (data.tool_calls.some((t) => ["add_to_closet", "remember"].includes(t.name))) loadCloset();
+                if (calls.some((t) => ["add_to_closet", "remember"].includes(t.name))) loadCloset();
             }
 
             async function post(url, body) {
-                $("send").disabled = true;
-                const loading = addMessage("assistant loading", "Checking your closet…");
+                $("send-btn").disabled = true;
+                let i = 0;
+                const loading = addMessage("bot", LOADING_LINES[0], "", "thinking");
+                const timer = setInterval(() => {
+                    i = (i + 1) % LOADING_LINES.length;
+                    loading.querySelector(".bubble").firstChild.textContent = LOADING_LINES[i];
+                }, 2500);
                 try {
                     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                    clearInterval(timer);
                     loading.remove();
                     render(await res.json());
                 } catch (err) {
+                    clearInterval(timer);
                     loading.remove();
-                    addMessage("assistant", `<div class="content">Something broke: ${esc(err.message)}</div>`);
+                    addMessage("bot", `Something broke: ${esc(err.message)}`);
                 }
-                $("send").disabled = false;
-                $("input").focus();
+                $("send-btn").disabled = false;
+                $("user-input").focus();
             }
 
             function send(text) {
                 if (!text.trim()) return;
-                addMessage("user", esc(text));
-                $("input").value = "";
+                addMessage("me", esc(text));
+                $("user-input").value = "";
                 post("/chat", { message: text, session_id: sessionId, closet_id: closetId });
             }
 
-            $("form").onsubmit = (e) => { e.preventDefault(); send($("input").value); };
-            $("chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) send(e.target.textContent); });
+            $("form").onsubmit = (e) => { e.preventDefault(); send($("user-input").value); };
+            $("chips").innerHTML = SAMPLES.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s.label)}</button>`).join("");
+            $("chips").addEventListener("click", (e) => {
+                const i = e.target.dataset?.i;
+                if (i !== undefined) send(SAMPLES[i].text);
+            });
 
             // Approve / decline. Only the newest question can be answered; older buttons switch off.
             $("messages").addEventListener("click", (e) => {
                 const b = e.target.closest("[data-call]");
                 if (!b) return;
                 b.closest(".ask").querySelectorAll("button").forEach((x) => (x.disabled = true));
-                addMessage("user", b.dataset.ok === "1" ? "OK, show me." : "No, I'll make it work.");
+                addMessage("me", b.dataset.ok === "1" ? "OK, show me." : "No, I'll make it work.");
                 post("/approve", { session_id: sessionId, closet_id: closetId, call_id: b.dataset.call, approve: b.dataset.ok === "1" });
             });
 
@@ -359,6 +572,12 @@
                 location.reload();
             };
 
+            addMessage(
+                "bot",
+                `<p>You have something on your calendar. You open your closet and feel like you have nothing to wear. So you buy something, wear it once, and the cycle starts again.</p>
+                 <p>I'm NOPE, the anti-shopping agent, and I'm here to break that cycle. Add what you own once and <strong>I'll remember it</strong>, so you never retype your wardrobe.</p>
+                 <p>Tell me the event you're dressing for, or something you want to buy, and let's see if we can build a look with what you already own.</p>`,
+            );
             loadCloset();
         </script>
     </body>

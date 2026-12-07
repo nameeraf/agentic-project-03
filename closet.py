@@ -7,6 +7,7 @@ Cloud Storage bucket (CLOSET_BUCKET). Locally they're files in closets/.
 
 import json
 import os
+import threading
 import uuid
 from datetime import date
 from pathlib import Path
@@ -22,6 +23,10 @@ Role = Literal["top", "bottom", "dress", "layer", "shoes", "accessory"]
 BUCKET = os.getenv("CLOSET_BUCKET")
 LOCAL_DIR = Path(__file__).parent / "closets"
 SAMPLE = Path(__file__).parent / "data" / "sample_closet.json"
+
+# The model often calls two memory tools at once. Each one is load, change, save, so without a lock the
+# second save overwrites the first. One lock is enough with a single instance (see README: max instances 1).
+_write = threading.Lock()
 
 
 def _blob(closet_id: str):
@@ -60,6 +65,11 @@ def forget(closet_id: str) -> None:
 
 def add_item(closet_id: str, name: str, role: str, color: str = "", formality: str = "",
              season: str = "any", photo: str | None = None) -> dict:
+    with _write:
+        return _add_item(closet_id, name, role, color, formality, season, photo)
+
+
+def _add_item(closet_id, name, role, color, formality, season, photo) -> dict:
     closet = load(closet_id)
     item = {
         "id": uuid.uuid4().hex[:6],
@@ -77,17 +87,19 @@ def add_item(closet_id: str, name: str, role: str, color: str = "", formality: s
 
 
 def remove_item(closet_id: str, item_id: str) -> bool:
-    closet = load(closet_id)
-    kept = [i for i in closet["items"] if i["id"] != item_id]
-    save(closet_id, {**closet, "items": kept})
-    return len(kept) < len(closet["items"])
+    with _write:
+        closet = load(closet_id)
+        kept = [i for i in closet["items"] if i["id"] != item_id]
+        save(closet_id, {**closet, "items": kept})
+        return len(kept) < len(closet["items"])
 
 
 def add_note(closet_id: str, note: str) -> None:
-    closet = load(closet_id)
-    if note not in closet["notes"]:
-        closet["notes"].append(note)
-        save(closet_id, closet)
+    with _write:
+        closet = load(closet_id)
+        if note not in closet["notes"]:
+            closet["notes"].append(note)
+            save(closet_id, closet)
 
 
 def load_sample(closet_id: str) -> dict:

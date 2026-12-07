@@ -10,8 +10,9 @@ load_dotenv()
 set_tracing_disabled(True)
 
 MODEL = os.getenv("NOPE_MODEL", "vertex_ai/gemini-3.5-flash-lite")
-# The judge should be at least as strong as what it grades. Set JUDGE_MODEL to try a bigger one.
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", MODEL)
+# The judge should be at least as strong as what it grades, and not the same model, or it grades its own
+# work generously. Set JUDGE_MODEL to try another one.
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "vertex_ai/gemini-3.5-flash")
 
 
 def gemini(model: str = MODEL) -> LitellmModel:

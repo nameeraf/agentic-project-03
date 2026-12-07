@@ -56,7 +56,8 @@ def get_item_pageviews(item: str) -> str:
     })
 
 
-SERPAPI_URL = "https://serpapi.com/search.json"
+# Overridable so tests can point it at a local stand-in (tests/serp_proxy.py) and spend no credits.
+SERPAPI_URL = os.getenv("SERPAPI_URL", "https://serpapi.com/search.json")
 MAX_SNIPPETS = 8
 
 
