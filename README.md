@@ -1,0 +1,86 @@
+# NOPE v2: the closet that remembers
+
+### Sathya Raman (sr4213) and Nameera Faisal Akhtar (nf2613)
+
+[NOPE v1](https://github.com/SathyaRaman/agentic-project-01) talked you out of buying an outfit for every event and dressed you from what you already own. The catch: you had to type out your whole wardrobe every time, and it forgot it the moment you closed the tab.
+
+v2 remembers. Upload photos of your clothes once (or just mention what you own in chat) and NOPE keeps your closet, and what it's learned about you, between visits. Outfits now go through a stylist and a critic before you see them. The critic's whole job is to catch a "missing piece" that's really an excuse to shop. And NOPE can't send you shopping without asking. If something is truly missing, it asks first, and only ever points you secondhand.
+
+Live: https://REPLACE-ME.run.app
+
+## Try it
+
+**1. Memory across sessions**
+1. Click **Use a sample closet**. 14 pieces show up on the left, plus two notes: "Lives in New York." and "Doesn't wear heels."
+2. Type: `I just got a black leather jacket. Also I hate anything yellow.`
+3. You should see the jacket appear in the closet and "hates yellow" appear under *What NOPE remembers*.
+4. Reload the page (new conversation) and ask: `What do you know about me?` It should list the jacket and both old and new notes, without you repeating anything.
+
+**2. Stylist vs. critic**
+1. With the sample closet loaded, click the chip `I have a rooftop party in Williamsburg on Friday. What do I wear?`
+2. You should see an outfit card with pieces from the closet, a badge saying which round the critic approved it in, and how to wear it.
+3. Open *Stylist vs. critic* on the card to see what the critic sent back in earlier rounds, if anything.
+
+**3. Asking before shopping**
+1. Click **Forget my closet**, then type: `I own a grey hoodie, light wash jeans, a band tee and white sneakers. I'm a wedding guest at a garden wedding in June.`
+2. NOPE saves the four pieces, builds the best outfit it can, and names what's missing. It asks you to check your closet first.
+3. Reply `I checked, I really don't have anything.` A yellow card appears asking to point you to one piece secondhand.
+4. Click **No, I'll make it work**: it should work around it and not bring it up again. Or click **OK, show me**: it checks whether the piece is a staple or a microtrend and gives Poshmark, Depop and eBay links.
+
+Photo upload works too (**Add photos**): Gemini names each piece and tags its role, color, formality and season.
+
+## Concepts
+
+| Concept | Group | Where |
+|---|---|---|
+| Memory across sessions | Memory and Context | [`closet.py`](closet.py) stores the closet and notes; the `look_in_closet`, `add_to_closet` and `remember` tools in [`app.py`](app.py) read and write it |
+| Generator/Critic pattern | Multi-Agent | [`stylist.py`](stylist.py): `stylist` drafts, `check()` applies the hard rules, `critic` judges the rest, up to 3 rounds |
+| Human-in-the-loop approval | Tools and Harnesses | `suggest_secondhand` in [`app.py`](app.py) (`needs_approval=True`), the `/approve` endpoint, and the approval card in [`index.html`](index.html) |
+| Model-as-a-judge w/ golden example and rubric | Evaluation | [`evals/judge.py`](evals/judge.py) and [`evals/cases.jsonl`](evals/cases.jsonl) |
+
+## Evals
+
+```bash
+uv run evals/judge.py
+```
+
+Runs the 8 cases in `evals/cases.jsonl` through the stylist and critic, then a judge model scores each outfit from 1 to 5 on five rubric lines: uses the closet, fits the event, no needless buying, respects the notes, and styling. One check is deterministic: did it name a gap exactly when the case expects one? Results go to `evals/results.json`.
+
+Set `JUDGE_MODEL` to grade with a different model than the one being graded.
+
+## Run locally
+
+Needs [uv](https://docs.astral.sh/uv/), the [gcloud CLI](https://cloud.google.com/sdk/docs/install), and a GCP project with billing and the Vertex AI API enabled.
+
+```bash
+git clone https://github.com/nameeraf/agentic-project-03.git
+cd agentic-project-03
+gcloud auth application-default login
+gcloud config set project YOUR_PROJECT_ID
+cp .env.example .env   # optional: add a SERPAPI_KEY for event research
+uv run app.py
+```
+
+Then open http://localhost:8000. Closets are saved in `closets/`.
+
+## Deploying
+
+Cloud Run with continuous deploy from GitHub, same as v1. On top of that:
+
+- Set `CLOSET_BUCKET` to a Cloud Storage bucket, and give the service account Storage Object User on it. Without it, closets live on the instance's disk and vanish when it restarts.
+- Set max instances to 1. A paused purchase question is held in memory, so the "OK" has to reach the same instance.
+- Request timeout 300 s. The service account needs the Vertex AI User role.
+
+## Files
+
+```
+app.py              NOPE agent, its tools, the approval flow, and the server
+stylist.py          stylist/critic loop
+closet.py           closet storage and photo tagging
+tools.py            event research, Wikipedia pageviews, secondhand links (from v1)
+llm.py              model config
+index.html          the page
+data/sample_closet.json
+evals/judge.py      LLM judge
+evals/cases.jsonl   eval cases
+```

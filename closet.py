@@ -1,0 +1,131 @@
+"""The closet: what you own and what NOPE has learned about you. This is the memory that lasts
+between chats. One JSON document per closet, keyed by an id the browser keeps in localStorage.
+
+Cloud Run's disk is wiped whenever an instance restarts, so in production the documents live in a
+Cloud Storage bucket (CLOSET_BUCKET). Locally they're files in closets/.
+"""
+
+import json
+import os
+import uuid
+from datetime import date
+from pathlib import Path
+from typing import Literal
+
+import litellm
+from pydantic import BaseModel
+
+from llm import MODEL
+
+Role = Literal["top", "bottom", "dress", "layer", "shoes", "accessory"]
+
+BUCKET = os.getenv("CLOSET_BUCKET")
+LOCAL_DIR = Path(__file__).parent / "closets"
+SAMPLE = Path(__file__).parent / "data" / "sample_closet.json"
+
+
+def _blob(closet_id: str):
+    from google.cloud import storage  # only needed in production
+
+    return storage.Client().bucket(BUCKET).blob(f"closets/{closet_id}.json")
+
+
+def _check_id(closet_id: str) -> str:
+    # It ends up in a file path, so it has to be exactly a UUID.
+    return str(uuid.UUID(closet_id))
+
+
+def load(closet_id: str) -> dict:
+    closet_id = _check_id(closet_id)
+    if BUCKET:
+        blob = _blob(closet_id)
+        return json.loads(blob.download_as_text()) if blob.exists() else {"items": [], "notes": []}
+    path = LOCAL_DIR / f"{closet_id}.json"
+    return json.loads(path.read_text()) if path.exists() else {"items": [], "notes": []}
+
+
+def save(closet_id: str, closet: dict) -> None:
+    closet_id = _check_id(closet_id)
+    text = json.dumps(closet)
+    if BUCKET:
+        _blob(closet_id).upload_from_string(text, content_type="application/json")
+    else:
+        LOCAL_DIR.mkdir(exist_ok=True)
+        (LOCAL_DIR / f"{closet_id}.json").write_text(text)
+
+
+def forget(closet_id: str) -> None:
+    save(closet_id, {"items": [], "notes": []})
+
+
+def add_item(closet_id: str, name: str, role: str, color: str = "", formality: str = "",
+             season: str = "any", photo: str | None = None) -> dict:
+    closet = load(closet_id)
+    item = {
+        "id": uuid.uuid4().hex[:6],
+        "name": name,
+        "role": role,
+        "color": color,
+        "formality": formality,
+        "season": season,
+        "photo": photo,
+        "added": date.today().isoformat(),
+    }
+    closet["items"].append(item)
+    save(closet_id, closet)
+    return item
+
+
+def remove_item(closet_id: str, item_id: str) -> bool:
+    closet = load(closet_id)
+    kept = [i for i in closet["items"] if i["id"] != item_id]
+    save(closet_id, {**closet, "items": kept})
+    return len(kept) < len(closet["items"])
+
+
+def add_note(closet_id: str, note: str) -> None:
+    closet = load(closet_id)
+    if note not in closet["notes"]:
+        closet["notes"].append(note)
+        save(closet_id, closet)
+
+
+def load_sample(closet_id: str) -> dict:
+    closet = json.loads(SAMPLE.read_text())
+    save(closet_id, closet)
+    return closet
+
+
+def describe(item: dict) -> dict:
+    """An item without its photo, for the model. Photos are for the page."""
+    return {k: v for k, v in item.items() if k not in ("photo", "added")}
+
+
+# --- Photo tagging ---
+
+
+class Tag(BaseModel):
+    name: str
+    role: Role
+    color: str
+    formality: Literal["casual", "smart casual", "dressy", "formal"]
+    season: Literal["warm", "cold", "any"]
+
+
+TAG_PROMPT = """This is a photo of one piece of clothing or an accessory from someone's closet.
+Describe it the way a friend would name it out loud: short and specific, e.g. "black straight-leg
+jeans", "cream cable-knit sweater", "gold hoop earrings". Leave the brand out.
+If there are several pieces in the photo, describe the most prominent one."""
+
+
+def tag_photo(data_url: str) -> Tag:
+    reply = litellm.completion(
+        model=MODEL,
+        vertex_location="global",
+        messages=[{"role": "user", "content": [
+            {"type": "text", "text": TAG_PROMPT},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ]}],
+        response_format=Tag,
+    )
+    return Tag.model_validate_json(reply.choices[0].message.content)

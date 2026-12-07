@@ -1,0 +1,14 @@
+[project]
+name = "nope-v2"
+version = "0.2.0"
+description = "NOPE v2: a wardrobe-first stylist that remembers your closet, with a stylist/critic loop, purchase approval and an LLM judge"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.109.0",
+    "uvicorn>=0.27.0",
+    "openai-agents[litellm]>=0.24",
+    "google-cloud-aiplatform>=1.40.0",
+    "google-cloud-storage>=2.14",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+]

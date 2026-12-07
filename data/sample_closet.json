@@ -1,0 +1,22 @@
+{
+  "items": [
+    {"id": "a1f3c2", "name": "white cotton tee", "role": "top", "color": "white", "formality": "casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "b72e10", "name": "black ribbed tank", "role": "top", "color": "black", "formality": "casual", "season": "warm", "photo": null, "added": "2026-12-01"},
+    {"id": "c09d44", "name": "light blue oxford shirt", "role": "top", "color": "light blue", "formality": "smart casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "d5513b", "name": "cream cable-knit sweater", "role": "top", "color": "cream", "formality": "casual", "season": "cold", "photo": null, "added": "2026-12-01"},
+    {"id": "e8a271", "name": "dark straight-leg jeans", "role": "bottom", "color": "dark blue", "formality": "casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "f310c9", "name": "black satin slip skirt", "role": "bottom", "color": "black", "formality": "dressy", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "a64b8e", "name": "charcoal wide-leg trousers", "role": "bottom", "color": "charcoal", "formality": "smart casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "b1c7f0", "name": "navy oversized blazer", "role": "layer", "color": "navy", "formality": "smart casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "c4d2a9", "name": "denim jacket", "role": "layer", "color": "mid blue", "formality": "casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "d90e6f", "name": "white leather sneakers", "role": "shoes", "color": "white", "formality": "casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "e27b35", "name": "black leather ankle boots", "role": "shoes", "color": "black", "formality": "smart casual", "season": "cold", "photo": null, "added": "2026-12-01"},
+    {"id": "f6a0d1", "name": "gold hoop earrings", "role": "accessory", "color": "gold", "formality": "dressy", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "a8e5c3", "name": "black leather crossbody bag", "role": "accessory", "color": "black", "formality": "smart casual", "season": "any", "photo": null, "added": "2026-12-01"},
+    {"id": "b3f9d7", "name": "silver watch", "role": "accessory", "color": "silver", "formality": "smart casual", "season": "any", "photo": null, "added": "2026-12-01"}
+  ],
+  "notes": [
+    "Lives in New York.",
+    "Doesn't wear heels."
+  ]
+}
