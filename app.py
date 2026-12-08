@@ -10,7 +10,7 @@ from typing import Literal
 import uvicorn
 from agents import Agent, RunContextWrapper, Runner, RunHooks, SQLiteSession, function_tool
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 import closet
@@ -243,14 +243,21 @@ class ChatResponse(BaseModel):
     session_id: str
     tool_calls: list[dict]
     approvals: list[dict] = []
+    closet: dict | None = None  # the closet as it is now, when this turn changed it
 
 
-def reply(result, session_id: str, hooks: RecordToolCalls) -> ChatResponse:
+# Tools that change the closet. When one ran, the reply carries the new closet so the page can redraw it.
+MEMORY_TOOLS = {"add_to_closet", "remember", "forget_note"}
+
+
+def reply(result, session_id: str, hooks: RecordToolCalls, closet_id: str) -> ChatResponse:
     approvals = approvals_for(result)
     if approvals:
         pending[session_id] = result.to_state()
+    changed = any(t["name"] in MEMORY_TOOLS for t in hooks.tool_calls)
     return ChatResponse(response=result.final_output or "", session_id=session_id,
-                        tool_calls=hooks.tool_calls, approvals=approvals)
+                        tool_calls=hooks.tool_calls, approvals=approvals,
+                        closet=closet.load(closet_id) if changed else None)
 
 
 def failed(e: Exception, session_id: str, hooks: RecordToolCalls) -> ChatResponse:
@@ -271,7 +278,7 @@ async def chat(request: ChatRequest):
     hooks = RecordToolCalls()
     try:
         result = await run(request.message, Visit(request.closet_id), SQLiteSession(session_id, SESSIONS_DB), hooks)
-        return reply(result, session_id, hooks)
+        return reply(result, session_id, hooks, request.closet_id)
     except Exception as e:
         return failed(e, session_id, hooks)
 
@@ -293,7 +300,7 @@ async def approve(decision: Decision):
                                                  "Make the outfit work without it and don't suggest it again.")
     try:
         result = await run(state, Visit(decision.closet_id), SQLiteSession(decision.session_id, SESSIONS_DB), hooks)
-        return reply(result, decision.session_id, hooks)
+        return reply(result, decision.session_id, hooks, decision.closet_id)
     except Exception as e:
         return failed(e, decision.session_id, hooks)
 
@@ -322,7 +329,8 @@ class Photo(BaseModel):
 
 @app.get("/closet/{closet_id}")
 def get_closet(closet_id: str):
-    return closet.load(_closet_id(closet_id))
+    # no-store: the closet changes under the page, so the browser must never reuse an old copy
+    return JSONResponse(closet.load(_closet_id(closet_id)), headers={"Cache-Control": "no-store"})
 
 
 @app.post("/closet/{closet_id}/photo")

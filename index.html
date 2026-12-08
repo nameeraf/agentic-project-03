@@ -379,7 +379,7 @@
             }
 
             async function loadCloset() {
-                closet = await (await fetch(`/closet/${closetId}`)).json();
+                closet = await (await fetch(`/closet/${closetId}`, { cache: "no-store" })).json();
                 drawCloset();
             }
 
@@ -575,8 +575,13 @@
                 const trends = calls.filter((t) => ["check_trend", "suggest_secondhand"].includes(t.name)).map(trendHTML).join("");
                 const extras = outfits + trends + data.approvals.map(askHTML).join("") + traceHTML(calls);
                 addMessage("bot", (data.response || "").trim() ? `<div>${md(data.response)}</div>` : "", extras);
-                // The agent may have added pieces or notes.
-                if (calls.some((t) => ["add_to_closet", "remember"].includes(t.name))) loadCloset();
+                // The agent may have added pieces or changed notes. The reply carries the new closet.
+                if (data.closet) {
+                    closet = data.closet;
+                    drawCloset();
+                } else if (calls.some((t) => ["add_to_closet", "remember", "forget_note"].includes(t.name))) {
+                    loadCloset();
+                }
             }
 
             async function post(url, body) {

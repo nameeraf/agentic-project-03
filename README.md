@@ -6,7 +6,7 @@
 
 v2 remembers. Upload photos of your clothes once (or just mention what you own in chat) and NOPE keeps your closet, and what it's learned about you, between visits. Outfits now go through a stylist and a critic before you see them. The critic's whole job is to catch a "missing piece" that's really an excuse to shop. And NOPE can't send you shopping without asking. If something is truly missing, it asks first, and only ever points you secondhand.
 
-Live: https://REPLACE-ME.run.app
+Live: https://agentic-project-03-304914788691.europe-west1.run.app
 
 ## Try it
 
