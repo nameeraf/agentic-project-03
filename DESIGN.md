@@ -37,5 +37,10 @@ We also have a current eval suite that uses gemini-3.5-flash that has 8 examples
 ## Token cost
 
 ## Metrics
+The most ideal metric to track is how many purchases NOPE successfully avoids - i.e. how many times it reaches the Outfit: critic approved status.
 
 ## Risks
+One of the risks to the system is that the stylist and the critic are both Gemini models. Since the the stylist and critic are from the same model family, they are probably trained on similar data, and hence may make the same mistakes and reach similar conclusions. 
+
+Another thing we were not sure of initially was about what the agent will do if its not able to find an outfit from your closet to fit the event. Although the whole point of the agent is to reduce consumption and encourage users to use what's already in their closet, this may end up compromising on quality of the outfit. There's a tradeoff between critic agent's toughness and how many items a user buys. 
+
