@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import traceback
@@ -91,11 +92,13 @@ async def style_outfit(ctx: RunContextWrapper[Visit], event: str, venue: str | N
     # The agent can save pieces and ask for an outfit in the same step. Wait for saves in flight, so the
     # stylist sees every piece, and don't style an empty closet.
     await closet.settled(ctx.context.closet_id)
-    current = closet.load(ctx.context.closet_id)
+    # Storage and search calls block, so they run in a thread: otherwise every other request,
+    # a page reload included, waits until the search comes back.
+    current = await asyncio.to_thread(closet.load, ctx.context.closet_id)
     if not current["items"]:
         return json.dumps({"error": "The closet is empty.",
                            "next_step": "Save the pieces the user mentioned with add_to_closet first, or ask what they own."})
-    research = get_event_outfit_map(event, venue or "")
+    research = await asyncio.to_thread(get_event_outfit_map, event, venue or "")
     try:
         result = await stylist.style(current, event, research)
     except Exception as e:

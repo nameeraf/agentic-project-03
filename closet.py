@@ -34,10 +34,17 @@ _last_write: dict[str, float] = {}
 _write = threading.Lock()
 
 
+_client = None
+
+
 def _blob(closet_id: str):
     from google.cloud import storage  # only needed in production
 
-    return storage.Client().bucket(BUCKET).blob(f"closets/{closet_id}.json")
+    # Making a client fetches credentials, so make it once, not on every read and write.
+    global _client
+    if _client is None:
+        _client = storage.Client()
+    return _client.bucket(BUCKET).blob(f"closets/{closet_id}.json")
 
 
 def _check_id(closet_id: str) -> str:
@@ -48,8 +55,12 @@ def _check_id(closet_id: str) -> str:
 def load(closet_id: str) -> dict:
     closet_id = _check_id(closet_id)
     if BUCKET:
-        blob = _blob(closet_id)
-        return json.loads(blob.download_as_text()) if blob.exists() else {"items": [], "notes": []}
+        from google.api_core.exceptions import NotFound
+
+        try:  # one request, not an exists() check and then a download
+            return json.loads(_blob(closet_id).download_as_text())
+        except NotFound:
+            return {"items": [], "notes": []}
     path = LOCAL_DIR / f"{closet_id}.json"
     return json.loads(path.read_text()) if path.exists() else {"items": [], "notes": []}
 

@@ -629,17 +629,32 @@
                 post("/approve", { session_id: sessionId, closet_id: closetId, call_id: b.dataset.call, approve: b.dataset.ok === "1" });
             });
 
+            // A new chat starts a new conversation on the server but keeps the page, so it's instant.
+            // The closet is fetched again from the server, which is what shows it was remembered.
             $("new-chat").onclick = async () => {
-                if (sessionId) await fetch(`/clear?session_id=${sessionId}`, { method: "POST" });
-                location.reload();
+                if (sessionId) fetch(`/clear?session_id=${sessionId}`, { method: "POST" });
+                sessionId = null;
+                toolCallCount = 0;
+                $("foot-text").textContent = "Ready · 0 tool calls this session";
+                trendChecks.clear();
+                drawChecks();
+                $("top-badge").className = "pill-badge";
+                $("top-badge").textContent = "Outfit: not checked";
+                $("messages").innerHTML = "";
+                greet();
+                loadCloset();
             };
 
-            addMessage(
+            function greet() {
+                addMessage(
                 "bot",
                 `<p>You have something on your calendar. You open your closet and feel like you have nothing to wear. So you buy something, wear it once, and the cycle starts again.</p>
                  <p>I'm NOPE, the anti-shopping agent, and I'm here to break that cycle. Add what you own once and <strong>I'll remember it</strong>, so you never retype your wardrobe.</p>
                  <p>Tell me the event you're dressing for, or something you want to buy, and let's see if we can build a look with what you already own.</p>`,
-            );
+                );
+            }
+
+            greet();
             loadCloset();
         </script>
     </body>
