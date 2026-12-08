@@ -12,7 +12,7 @@ from agents import Agent, Runner
 from pydantic import BaseModel, Field
 
 from closet import describe
-from llm import SETTINGS, gemini
+from llm import CRITIC_MODEL, SETTINGS, gemini
 from tools import CLOSET_HINTS
 
 MAX_ROUNDS = 3
@@ -77,7 +77,7 @@ the stylist claims no gap.
 
 Don't reject over taste. If it's a reasonable outfit a friend with good taste would sign off on, approve
 it. Keep each problem to one sentence.""",
-    model=gemini(),
+    model=gemini(CRITIC_MODEL),
     model_settings=SETTINGS,
     output_type=Verdict,
 )

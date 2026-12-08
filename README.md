@@ -57,7 +57,7 @@ uv run evals/judge.py
 
 Runs the 8 cases in `evals/cases.jsonl` through the stylist and critic, then a judge model scores each outfit from 1 to 5 on five rubric lines: uses the closet, fits the event, no needless buying, respects the notes, and styling. One check is deterministic: did it name a gap exactly when the case expects one? Results go to `evals/results.json`.
 
-The judge defaults to `gemini-3.5-flash`, a stronger model than the flash-lite that writes the outfits. Set `JUDGE_MODEL` to use another one.
+Three different models, so nothing grades its own work: the agent and stylist use `gemini-3.5-flash-lite`, the critic uses `gemini-3.1-flash-lite`, and the judge uses the stronger `gemini-3.5-flash`. Set `CRITIC_MODEL` or `JUDGE_MODEL` to change them.
 
 ## Tests
 
