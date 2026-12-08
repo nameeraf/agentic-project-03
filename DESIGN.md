@@ -23,7 +23,7 @@ The UI is running a simple html page with access to the backend supplied by Fast
 Seperate from the tools, there are two functions that process uploaded images of items: tag_photo and add_item that uses gemini to identify the fashion item in the image and add it to the closet. This doesn't require an agentic workflow and is an automatically triggered action.
 
 The other tools:
-    - style_outfit: uses the application memory, searches for outfit inspo for the event using SerpAPI, creates an outfit that follows your rules. Also runs the critic that grades the outfits using a different model than the stylist (gemini-3.1-flash-lite) to double check outfit suggestions. The critic checks if the outfit fits the event, follows rules, and doesn't ask the user to buy items they have a substitute for.
+    - style_outfit: uses the application memory, searches for outfit inspo for the event using SerpAPI, creates an outfit that follows your rules. Also runs the critic that grades the outfits using a different model than the stylist (gemini-3.1-flash-lite).
     - check_trend: uses the wikipedia microtrend checker (get_item_pageviews) from v1 to assess page view trends for a given item, if they are a sudden burst that will die out soon or a longterm investment piece.
     - suggest_secondhand: If there truly is a piece that the stylist finds lacking in your closet, it uses the wikipedia pageviews to decide if it is a needed staple, and then returns secondhand links (poshmark, depop, and ebay) for the item. This needs special human controlled approval to make the user think twice before shopping.
 
