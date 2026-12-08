@@ -15,17 +15,17 @@ NOPE is a user facing agentic application that acts as your own personal closet 
 The UI is running a simple html page with access to the backend supplied by Fast API. It contains a sidebar with visualizations of the application's memory and the traditional chatbot, including some sample queries the user can click on. The Fast API endpoint recieves a query which it sends to the OpenAI Agents SDK. From here the SDK takes the query, the model (gemini-3.5-flash-lite) to call upon the agent running 7 tools we created. 
 
 4 of these tools work together to maintain your closet and your set rules. Closet and rules are stored in JSON objects either in the cloud storage of a deployed app or in the disk of a locally deployed app.
-    - look_in_closet: provides information to the agent about what has been cataloged from your closet and your fashion rules. 
-    - add_to_closet: takes the description of the item and creates a new piece saved in the closet memory referencing the item.
-    - remember: creates new notes based in inputted fashion rules the user lives by.
-    - forget_note: removes a saved fashion rule if the user indicates they changed their mind.
+- look_in_closet: provides information to the agent about what has been cataloged from your closet and your fashion rules. 
+- add_to_closet: takes the description of the item and creates a new piece saved in the closet memory referencing the item.
+- remember: creates new notes based in inputted fashion rules the user lives by.
+- forget_note: removes a saved fashion rule if the user indicates they changed their mind.
     
 Seperate from the tools, there are two functions that process uploaded images of items: tag_photo and add_item that uses gemini to identify the fashion item in the image and add it to the closet. This doesn't require an agentic workflow and is an automatically triggered action.
 
 The other tools:
-    - style_outfit: uses the application memory, searches for outfit inspo for the event using SerpAPI, creates an outfit that follows your rules. Also runs the critic that grades the outfits using a different model than the stylist (gemini-3.1-flash-lite).
-    - check_trend: uses the wikipedia microtrend checker (get_item_pageviews) from v1 to assess page view trends for a given item, if they are a sudden burst that will die out soon or a longterm investment piece.
-    - suggest_secondhand: If there truly is a piece that the stylist finds lacking in your closet, it uses the wikipedia pageviews to decide if it is a needed staple, and then returns secondhand links (poshmark, depop, and ebay) for the item. This needs special human controlled approval to make the user think twice before shopping.
+- style_outfit: uses the application memory, searches for outfit inspo for the event using SerpAPI, creates an outfit that follows your rules. Also runs the critic that grades the outfits using a different model than the stylist (gemini-3.1-flash-lite).
+- check_trend: uses the wikipedia microtrend checker (get_item_pageviews) from v1 to assess page view trends for a given item, if they are a sudden burst that will die out soon or a longterm investment piece.
+- suggest_secondhand: If there truly is a piece that the stylist finds lacking in your closet, it uses the wikipedia pageviews to decide if it is a needed staple, and then returns secondhand links (poshmark, depop, and ebay) for the item. This needs special human controlled approval to make the user think twice before shopping.
 
 
 ## Evaluation
