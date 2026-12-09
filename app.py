@@ -277,6 +277,9 @@ def index():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     session_id = request.session_id or str(uuid.uuid4())
+    if not request.message.strip():  # the model rejects an empty message, so answer it here
+        return ChatResponse(response="Tell me what you're dressing for, or what you want to add to your closet.",
+                            session_id=session_id, tool_calls=[])
     pending.pop(session_id, None)  # a new message means they moved on from any open question
     hooks = RecordToolCalls()
     try:
