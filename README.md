@@ -8,6 +8,8 @@ v2 remembers. Upload photos of your clothes once (or just mention what you own i
 
 Live: https://agentic-project-03-304914788691.europe-west1.run.app
 
+Watch a demo here: https://youtu.be/QxgmiloH3Ug
+
 ## Try it
 
 **1. Memory across sessions**
