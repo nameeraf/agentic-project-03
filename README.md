@@ -33,6 +33,24 @@ Watch a demo here: https://youtu.be/QxgmiloH3Ug
 
 Photo upload works too (**Add photos**): Gemini names each piece and tags its role, color, formality and season.
 
+### More sample queries
+
+Load the sample closet first, then try any of these. The first five are the chips under the chat box.
+
+| Try this | What you should see |
+|---|---|
+| `I have a rooftop party in Williamsburg on Friday. What do I wear?` | An outfit card from your closet, with the critic's round badge |
+| `I just got a black leather jacket. Also I hate anything yellow.` | The jacket saved, plus a new note |
+| `What do you know about me?` | Your closet and notes, read back from memory |
+| `I'm a wedding guest in June, outdoors. Help.` | A best-effort outfit with the missing piece named |
+| `Should I buy jeggings?` | A staple vs. microtrend verdict with a pageviews chart |
+| `I have a job interview on Monday.` | An outfit card |
+| `Please remember: I'm allergic to wool. What should I wear for a cold-weather walk?` | A new note, and an outfit with no wool |
+| `I just bought olive cargo pants, add them to my closet.` | The pants added to the closet list |
+| `Is quiet luxury a trend or a staple? Should I buy it?` | A pageviews chart and a verdict, no shopping push |
+| `Where can I buy a secondhand little black dress?` | NOPE talks you out of it and styles what you own instead. The secondhand card only appears when something is truly missing, as in Task 3 above |
+| `What did I tell you about heels?` | It reads your notes back |
+
 ## Concepts
 
 Four concepts, from four groups of the concept menu:
